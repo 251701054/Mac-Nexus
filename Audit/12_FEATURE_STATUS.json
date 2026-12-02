@@ -1,0 +1,3865 @@
+{
+  "project": "Mac Nexus",
+  "version": "0.1.0",
+  "total_features": 186,
+  "features": [
+    {
+      "id": "MN-01-001",
+      "module": "01 - Nexus Island",
+      "feature": "Native notch detection",
+      "expected_behaviour": "Detect physical display notch geometry via auxiliaryTopLeftArea/auxiliaryTopRightArea",
+      "actual_behaviour": "Only reads screen.safeAreaInsets.top (33.5 pt on Mac17,4) to offset panel below menu bar; ignores auxiliaryTopLeftArea/RightArea",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Inspected + hardware screen geometry checked",
+      "evidence": "IslandController.swift:10; Mac17,4 safeAreaInsets.top=33.5",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (public AppKit NSScreen APIs)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Compute physical notch rect from auxiliaryTopLeftArea and auxiliaryTopRightArea"
+    },
+    {
+      "id": "MN-01-002",
+      "module": "01 - Nexus Island",
+      "feature": "Automatic notch positioning",
+      "expected_behaviour": "Anchor compact pill around hardware notch or top-center on non-notch displays",
+      "actual_behaviour": "Creates fixed 460x340 panel below menu bar when toggled; no top-edge notch anchoring",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Source inspected; compile verified",
+      "evidence": "IslandController.swift:9-18",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Native notch detection"
+      ],
+      "recommended_next_action": "Anchor panel to top-center notch frame with safe vertical offset"
+    },
+    {
+      "id": "MN-01-003",
+      "module": "01 - Nexus Island",
+      "feature": "Compatibility with Macs without a physical notch",
+      "expected_behaviour": "Gracefully anchor at top-center below menu bar when safeAreaInsets.top == 0",
+      "actual_behaviour": "Uses max(24, screen.safeAreaInsets.top) fallback offset",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source verified; not run on non-notch display",
+      "evidence": "IslandController.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Test on external non-notch display"
+    },
+    {
+      "id": "MN-01-004",
+      "module": "01 - Nexus Island",
+      "feature": "Hover-to-expand interaction",
+      "expected_behaviour": "Expand Island smoothly when pointer hovers over compact notch area",
+      "actual_behaviour": "No NSTrackingArea or hover handler implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Absent in IslandController.swift",
+      "evidence": "IslandController.swift:1-47",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Compact and expanded states"
+      ],
+      "recommended_next_action": "Add NSTrackingArea hover controller with debounce"
+    },
+    {
+      "id": "MN-01-005",
+      "module": "01 - Nexus Island",
+      "feature": "Click-to-expand interaction",
+      "expected_behaviour": "Toggle expanded panel by clicking the notch pill",
+      "actual_behaviour": "Only toggled via Dashboard button or MenuBarExtra button",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Source inspected; app launched",
+      "evidence": "IslandController.swift:6,26,42; MacNexusApp.swift:23",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/App/MacNexusApp.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Compact and expanded states"
+      ],
+      "recommended_next_action": "Add clickable compact notch view"
+    },
+    {
+      "id": "MN-01-006",
+      "module": "01 - Nexus Island",
+      "feature": "Smooth spring animations",
+      "expected_behaviour": "Animate transitions between compact and expanded states with spring timing",
+      "actual_behaviour": "Immediate frame set and orderFrontRegardless / orderOut without animation",
+      "implementation_status": "MISSING",
+      "test_status": "No NSAnimationContext or SwiftUI matchedGeometry/spring",
+      "evidence": "IslandController.swift:7,18",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Compact and expanded states"
+      ],
+      "recommended_next_action": "Add NSAnimationContext + SwiftUI spring transitions"
+    },
+    {
+      "id": "MN-01-007",
+      "module": "01 - Nexus Island",
+      "feature": "Compact and expanded states",
+      "expected_behaviour": "Provide compact pill and expanded multi-tab hub",
+      "actual_behaviour": "Only single 460x340 expanded NSPanel exists; no compact pill state",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Source inspected",
+      "evidence": "IslandController.swift:9,21-36",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Introduce compact notch pill state machine"
+    },
+    {
+      "id": "MN-01-008",
+      "module": "01 - Nexus Island",
+      "feature": "Automatic collapse",
+      "expected_behaviour": "Collapse back to compact pill when pointer leaves or focus ends",
+      "actual_behaviour": "Only closes on manual toggle/X button",
+      "implementation_status": "MISSING",
+      "test_status": "No auto-collapse timer or resign-key handler",
+      "evidence": "IslandController.swift:6-19,26",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Hover-to-expand interaction"
+      ],
+      "recommended_next_action": "Add hover-exit delay collapse with drag-session guard"
+    },
+    {
+      "id": "MN-01-009",
+      "module": "01 - Nexus Island",
+      "feature": "Media playback display in Island",
+      "expected_behaviour": "Show active media sessions and controls inside Island",
+      "actual_behaviour": "Renders MediaView(store: state.media, compact: true) in Media tab",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled in Release; UI tab not interactively clicked",
+      "evidence": "IslandController.swift:29; MediaStore.swift:58-75",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents (Automation)"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Nexus Media native adapters"
+      ],
+      "recommended_next_action": "Verify runtime rendering with active Spotify/Music"
+    },
+    {
+      "id": "MN-01-010",
+      "module": "01 - Nexus Island",
+      "feature": "Album artwork in Island",
+      "expected_behaviour": "Display current track artwork in Island",
+      "actual_behaviour": "No artwork fetched or rendered",
+      "implementation_status": "MISSING",
+      "test_status": "MediaSession has no artwork property",
+      "evidence": "MediaStore.swift:4-7",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (Music/Spotify/browser metadata)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Album artwork"
+      ],
+      "recommended_next_action": "Fetch track artwork and display thumbnail"
+    },
+    {
+      "id": "MN-01-011",
+      "module": "01 - Nexus Island",
+      "feature": "Audio waveform visualization",
+      "expected_behaviour": "Render animated audio equalizer/waveform in notch",
+      "actual_behaviour": "No audio level tap or waveform view",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in IslandController.swift and AudioView.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium (requires Core Audio tap)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Add real tap-driven waveform or omit decorative fakes"
+    },
+    {
+      "id": "MN-01-012",
+      "module": "01 - Nexus Island",
+      "feature": "Multiple media session indicators",
+      "expected_behaviour": "Indicate multiple concurrent playing sources in Island",
+      "actual_behaviour": "Media tab lists ForEach(store.sessions) when manually refreshed",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source inspected",
+      "evidence": "IslandController.swift:29; MediaStore.swift:65",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents (Automation)"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add compact badge/carousel for concurrent sessions"
+    },
+    {
+      "id": "MN-01-013",
+      "module": "01 - Nexus Island",
+      "feature": "Battery percentage in Island",
+      "expected_behaviour": "Show battery percentage in Island System tab",
+      "actual_behaviour": "Island System tab renders PulseView(compact: true), which omits battery (battery is only in EnergyView)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "PulseView.swift:24-39 omits battery",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Surface battery summary in Island System tab"
+    },
+    {
+      "id": "MN-01-014",
+      "module": "01 - Nexus Island",
+      "feature": "Charging animations",
+      "expected_behaviour": "Animate notch on AC adapter plug-in",
+      "actual_behaviour": "No power-source change notification or animation",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "SystemStore polls on timer only",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Observe IOPSNotificationCreateRunLoopSource"
+    },
+    {
+      "id": "MN-01-015",
+      "module": "01 - Nexus Island",
+      "feature": "AirPods connection animations",
+      "expected_behaviour": "Display AirPods connect/battery HUD in notch",
+      "actual_behaviour": "No IOBluetooth / CoreBluetooth / AirPods listener",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in Island and Connect modules",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/Modules/Connect/ConnectView.swift"
+      ],
+      "required_permissions": [
+        "Bluetooth"
+      ],
+      "technical_feasibility": "Low-Medium (battery details private on macOS)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Monitor standard Bluetooth connect events via IOBluetooth"
+    },
+    {
+      "id": "MN-01-016",
+      "module": "01 - Nexus Island",
+      "feature": "Bluetooth connection notifications",
+      "expected_behaviour": "Notify on Bluetooth peripheral connect/disconnect",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No IOBluetooth usage",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Bluetooth"
+      ],
+      "technical_feasibility": "High (IOBluetooth)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add IOBluetoothDevice connect observer"
+    },
+    {
+      "id": "MN-01-017",
+      "module": "01 - Nexus Island",
+      "feature": "System monitoring widgets in Island",
+      "expected_behaviour": "Display live system telemetry in Island",
+      "actual_behaviour": "Island System tab renders PulseView(compact: true) showing cores, RAM, thermal, uptime",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled cleanly",
+      "evidence": "IslandController.swift:30; SystemStore.swift:24-39",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add CPU/RAM pressure metrics to SystemStore"
+    },
+    {
+      "id": "MN-01-018",
+      "module": "01 - Nexus Island",
+      "feature": "Calendar events in Island",
+      "expected_behaviour": "Show upcoming calendar events in Island",
+      "actual_behaviour": "No EventKit integration",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "EventKit not imported anywhere",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Calendar"
+      ],
+      "technical_feasibility": "High (EventKit)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add opt-in EventKit read-only upcoming events widget"
+    },
+    {
+      "id": "MN-01-019",
+      "module": "01 - Nexus Island",
+      "feature": "Timers and stopwatch in Island",
+      "expected_behaviour": "Run timers/stopwatch from notch",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in codebase",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add lightweight timer state in Core"
+    },
+    {
+      "id": "MN-01-020",
+      "module": "01 - Nexus Island",
+      "feature": "Download progress in Island",
+      "expected_behaviour": "Track Downloads folder or browser download progress",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in codebase",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Files and Folders"
+      ],
+      "technical_feasibility": "Medium (file watching)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add optional Downloads FSEvents watcher"
+    },
+    {
+      "id": "MN-01-021",
+      "module": "01 - Nexus Island",
+      "feature": "Notification previews in Island",
+      "expected_behaviour": "Mirror macOS notifications inside notch",
+      "actual_behaviour": "Restricted/unimplemented; macOS provides no public API to intercept third-party notifications",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "No public notification interception API on macOS",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Low (no public third-party notification mirror API)",
+      "security_risk": "Medium",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Limit to internal Nexus alerts and opt-in integrations"
+    },
+    {
+      "id": "MN-01-022",
+      "module": "01 - Nexus Island",
+      "feature": "Screen recording indicators in Island",
+      "expected_behaviour": "Reflect active screen capture/recording status",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No SCShareableContent / CGWindowList check",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Screen Recording"
+      ],
+      "technical_feasibility": "Medium",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Query public capture state where available"
+    },
+    {
+      "id": "MN-01-023",
+      "module": "01 - Nexus Island",
+      "feature": "Facial recognition animations in Island",
+      "expected_behaviour": "Show Nexus Face status/animation in Island",
+      "actual_behaviour": "No Face integration in IslandPanelView",
+      "implementation_status": "MISSING",
+      "test_status": "Island tabs only Shelf/Media/System",
+      "evidence": "IslandController.swift:27-32",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Show explicit Nexus Face status badge only when active"
+    },
+    {
+      "id": "MN-01-024",
+      "module": "01 - Nexus Island",
+      "feature": "Local and cloud AI quick access in Island",
+      "expected_behaviour": "Quick prompt bar inside Island",
+      "actual_behaviour": "No AI tab or quick prompt in IslandPanelView",
+      "implementation_status": "MISSING",
+      "test_status": "Island tabs only Shelf/Media/System",
+      "evidence": "IslandController.swift:27-32",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add compact AI quick-ask tab honoring explicit consent"
+    },
+    {
+      "id": "MN-01-025",
+      "module": "01 - Nexus Island",
+      "feature": "Clipboard integration in Island",
+      "expected_behaviour": "Quick access to clipboard history in Island",
+      "actual_behaviour": "No Clip tab in IslandPanelView",
+      "implementation_status": "MISSING",
+      "test_status": "Island tabs only Shelf/Media/System",
+      "evidence": "IslandController.swift:27-32",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add compact Clipboard tab"
+    },
+    {
+      "id": "MN-01-026",
+      "module": "01 - Nexus Island",
+      "feature": "Drag-and-drop file shelf in Island",
+      "expected_behaviour": "Drop and drag files from Island",
+      "actual_behaviour": "ShelfView(store: state.shelf, compact: true) in default Shelf tab",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled cleanly",
+      "evidence": "IslandController.swift:31; ShelfStore.swift:47-73",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift",
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add drag-over notch auto-expand trigger"
+    },
+    {
+      "id": "MN-01-027",
+      "module": "01 - Nexus Island",
+      "feature": "Global keyboard shortcuts",
+      "expected_behaviour": "Open/toggle Island with global hotkey",
+      "actual_behaviour": "No NSEvent.addGlobalMonitorForEvents or Carbon hotkey registration",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in codebase",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [
+        "Accessibility / Input Monitoring (depending on API)"
+      ],
+      "technical_feasibility": "High (Carbon RegisterEventHotKey needs no Input Monitoring)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Implement RegisterEventHotKey with user-configurable shortcut"
+    },
+    {
+      "id": "MN-01-028",
+      "module": "01 - Nexus Island",
+      "feature": "Custom notch dimensions",
+      "expected_behaviour": "Allow user-configured width/height",
+      "actual_behaviour": "Hardcoded width=460, height=340",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "IslandController.swift:9,34",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Persist user width/height bounds"
+    },
+    {
+      "id": "MN-01-029",
+      "module": "01 - Nexus Island",
+      "feature": "Custom themes",
+      "expected_behaviour": "Customizable Island appearance/themes",
+      "actual_behaviour": "Hardcoded .black background and .purple accent",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "IslandController.swift:26,34",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add theme tokens in Core"
+    },
+    {
+      "id": "MN-01-030",
+      "module": "01 - Nexus Island",
+      "feature": "Full-screen application compatibility",
+      "expected_behaviour": "Keep Island usable over full-screen Spaces",
+      "actual_behaviour": "Uses collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled cleanly; untested over full-screen app",
+      "evidence": "IslandController.swift:14",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Test over full-screen video and IDE apps"
+    },
+    {
+      "id": "MN-01-031",
+      "module": "01 - Nexus Island",
+      "feature": "Multiple monitor compatibility",
+      "expected_behaviour": "Position on active/selected display and migrate when screens change",
+      "actual_behaviour": "Always picks NSScreen.main at toggle time; never updates on screen parameter changes",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "IslandController.swift:8,18",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Observe didChangeScreenParametersNotification and support target display"
+    },
+    {
+      "id": "MN-01-032",
+      "module": "01 - Nexus Island",
+      "feature": "Mission Control compatibility",
+      "expected_behaviour": "Avoid breaking Mission Control layout",
+      "actual_behaviour": "Uses .nonactivatingPanel and .floating level",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source inspected",
+      "evidence": "IslandController.swift:12-14",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Test Mission Control transitions"
+    },
+    {
+      "id": "MN-01-033",
+      "module": "01 - Nexus Island",
+      "feature": "Desktop Spaces compatibility",
+      "expected_behaviour": "Stay available across Desktop Spaces",
+      "actual_behaviour": "Uses .canJoinAllSpaces",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source inspected",
+      "evidence": "IslandController.swift:14",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Test Space switching"
+    },
+    {
+      "id": "MN-01-034",
+      "module": "01 - Nexus Island",
+      "feature": "Menu bar collision prevention",
+      "expected_behaviour": "Ensure Island never obscures menu bar items",
+      "actual_behaviour": "Places panel below max(24, screen.safeAreaInsets.top); compact notch pill absent",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "IslandController.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Keep compact pill strictly inside auxiliaryTopLeft/Right gap"
+    },
+    {
+      "id": "MN-01-035",
+      "module": "01 - Nexus Island",
+      "feature": "Display resolution changes",
+      "expected_behaviour": "Reposition Island when display resolution or scaling changes",
+      "actual_behaviour": "No NSApplication.didChangeScreenParametersNotification observer",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in IslandController.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Multiple monitor compatibility"
+      ],
+      "recommended_next_action": "Observe screen parameter changes and clamp rect"
+    },
+    {
+      "id": "MN-01-036",
+      "module": "01 - Nexus Island",
+      "feature": "Window layering and focus behaviour",
+      "expected_behaviour": "Never steal keyboard focus when expanding",
+      "actual_behaviour": "Uses NSPanel(.nonactivatingPanel) with .floating level; orderFrontRegardless()",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "IslandController.swift:12-18",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Verify AI/text input focus behavior when Island needs typing"
+    },
+    {
+      "id": "MN-02-037",
+      "module": "02 - Nexus Media",
+      "feature": "Spotify native integration",
+      "expected_behaviour": "Discover running Spotify, read track/artist/state, control playback",
+      "actual_behaviour": "Fixed AppleScript adapter queries Spotify when com.spotify.client is running",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source verified; Spotify.app installed, not runtime-tested with Automation prompt",
+      "evidence": "MediaStore.swift:12-47",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents (Automation)"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Run interactive Automation test with Spotify playing"
+    },
+    {
+      "id": "MN-02-038",
+      "module": "02 - Nexus Media",
+      "feature": "Apple Music native integration",
+      "expected_behaviour": "Discover running Music, read track/artist/state, control playback",
+      "actual_behaviour": "Fixed AppleScript adapter queries Music when com.apple.Music is running",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Source verified; Music.app installed, not runtime-tested",
+      "evidence": "MediaStore.swift:12-47",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents (Automation)"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Run interactive Automation test with Music playing"
+    },
+    {
+      "id": "MN-02-039",
+      "module": "02 - Nexus Media",
+      "feature": "VLC native integration",
+      "expected_behaviour": "Discover and control VLC playback",
+      "actual_behaviour": "Not in MediaStore.apps; VLC.app is installed on test Mac",
+      "implementation_status": "MISSING",
+      "test_status": "MediaStore.swift:12 only lists Spotify and Music",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents (Automation)"
+      ],
+      "technical_feasibility": "High (VLC AppleScript dictionary)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add VLC adapter behind MediaAdapter protocol"
+    },
+    {
+      "id": "MN-02-040",
+      "module": "02 - Nexus Media",
+      "feature": "IINA native integration",
+      "expected_behaviour": "Discover and control IINA playback",
+      "actual_behaviour": "Not implemented; IINA.app is installed on test Mac",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents / CLI / MediaRemote"
+      ],
+      "technical_feasibility": "Medium (IINA lacks rich AppleScript track control)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Investigate supported IINA IPC/status integration"
+    },
+    {
+      "id": "MN-02-041",
+      "module": "02 - Nexus Media",
+      "feature": "Apple Podcasts native integration",
+      "expected_behaviour": "Discover and control Apple Podcasts",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "Low-Medium (Podcasts AppleScript support is minimal)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Evaluate Podcasts control surface"
+    },
+    {
+      "id": "MN-02-042",
+      "module": "02 - Nexus Media",
+      "feature": "QuickTime Player native integration",
+      "expected_behaviour": "Discover and control QuickTime Player",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High (QuickTime AppleScript)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add QuickTime Player adapter"
+    },
+    {
+      "id": "MN-02-043",
+      "module": "02 - Nexus Media",
+      "feature": "Apple TV app native integration",
+      "expected_behaviour": "Discover and control Apple TV app",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "Medium (limited AppleScript + FairPlay DRM)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Evaluate Apple TV AppleScript surface"
+    },
+    {
+      "id": "MN-02-044",
+      "module": "02 - Nexus Media",
+      "feature": "Other native media apps",
+      "expected_behaviour": "Extensible protocol for additional players",
+      "actual_behaviour": "Hardcoded static tuple array; no adapter protocol",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Define MediaAdapter protocol with stable session IDs"
+    },
+    {
+      "id": "MN-02-045",
+      "module": "02 - Nexus Media",
+      "feature": "YouTube / YouTube Music browser control",
+      "expected_behaviour": "Control YouTube/YT Music playback from Mac Nexus",
+      "actual_behaviour": "Standalone Chrome MV3 popup.js controls HTML5 video/audio on granted sites; does NOT communicate with native Mac Nexus",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js syntax-checked; no native messaging bridge",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Browser host permission"
+      ],
+      "technical_feasibility": "High (via Native Messaging)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Browser native messaging bridge"
+      ],
+      "recommended_next_action": "Implement Native Messaging bridge to MediaStore"
+    },
+    {
+      "id": "MN-02-046",
+      "module": "02 - Nexus Media",
+      "feature": "Netflix / Prime Video / Disney+ browser control",
+      "expected_behaviour": "Control streaming video tabs in Mac Nexus",
+      "actual_behaviour": "HTML5 <video> play/pause/volume works in extension popup when site permitted, no native bridge; DRM stream capture restricted",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js inspected",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Browser host permission"
+      ],
+      "technical_feasibility": "Medium (basic DOM video controls work; DRM audio/DRM hooks restricted)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Browser native messaging bridge"
+      ],
+      "recommended_next_action": "Route basic play/pause/volume over native messaging; label DRM limits"
+    },
+    {
+      "id": "MN-02-047",
+      "module": "02 - Nexus Media",
+      "feature": "SoundCloud / Instagram / HTML5 sites control",
+      "expected_behaviour": "Control general HTML5 audio/video pages",
+      "actual_behaviour": "Extension queries video,audio elements with active/started playback on granted origins; standalone only",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:4-6",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Browser host permission"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Browser native messaging bridge"
+      ],
+      "recommended_next_action": "Bridge permitted tab sessions to native MediaStore"
+    },
+    {
+      "id": "MN-02-048",
+      "module": "02 - Nexus Media",
+      "feature": "Safari browser media integration",
+      "expected_behaviour": "Discover and control Safari media tabs",
+      "actual_behaviour": "No Safari Web Extension target or AppleScript Safari tab bridge",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No Safari extension in repo",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "Safari Web Extension"
+      ],
+      "technical_feasibility": "High (Safari App Extension in Xcode target)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Xcode app target"
+      ],
+      "recommended_next_action": "Add Safari Web Extension + native app group/messaging"
+    },
+    {
+      "id": "MN-02-049",
+      "module": "02 - Nexus Media",
+      "feature": "Google Chrome / Edge / Brave integration",
+      "expected_behaviour": "Bridge Chromium browser tabs to Mac Nexus",
+      "actual_behaviour": "Standalone MV3 extension in BrowserExtension/ only; no Native Messaging host",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "manifest.json + popup.js validated",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Chromium extension host permission"
+      ],
+      "technical_feasibility": "High (Chrome Native Messaging)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Build authenticated native messaging host binary"
+    },
+    {
+      "id": "MN-02-050",
+      "module": "02 - Nexus Media",
+      "feature": "Firefox browser integration",
+      "expected_behaviour": "Discover and control Firefox media tabs",
+      "actual_behaviour": "No Firefox WebExtension manifest/adapter",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "manifest.json targets MV3 Chrome scripting without Firefox packaging",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "WebExtension permission"
+      ],
+      "technical_feasibility": "Medium",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Adapt MV3/MV2 extension with Gecko ID"
+    },
+    {
+      "id": "MN-02-051",
+      "module": "02 - Nexus Media",
+      "feature": "Automatic detection of active media sessions",
+      "expected_behaviour": "Detect active media automatically without manual clicks",
+      "actual_behaviour": "Native MediaStore requires manual Refresh button; no background polling or event listener",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:13-37,64",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add power-profile-aware background monitoring with cancellation"
+    },
+    {
+      "id": "MN-02-052",
+      "module": "02 - Nexus Media",
+      "feature": "Detection of multiple simultaneous playing apps",
+      "expected_behaviour": "Track multiple concurrent apps in one view",
+      "actual_behaviour": "Loops over running Spotify + Music and populates sessions array",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:15-35",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Test 3+ simultaneous sessions after adding VLC/browser bridge"
+    },
+    {
+      "id": "MN-02-053",
+      "module": "02 - Nexus Media",
+      "feature": "Detection of individual browser tabs",
+      "expected_behaviour": "Identify per-tab media sessions across windows",
+      "actual_behaviour": "Extension enumerates tabs and frames, but isolated inside popup.js",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:32-36",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Browser tabs/scripting"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Browser native messaging bridge"
+      ],
+      "recommended_next_action": "Assign stable tab+frame session IDs and sync to MediaStore"
+    },
+    {
+      "id": "MN-02-054",
+      "module": "02 - Nexus Media",
+      "feature": "Identification of source application",
+      "expected_behaviour": "Display source app name per session",
+      "actual_behaviour": "MediaSession.app stores Spotify or Music",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:5,31",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Extend across all adapters"
+    },
+    {
+      "id": "MN-02-055",
+      "module": "02 - Nexus Media",
+      "feature": "Identification of website and tab",
+      "expected_behaviour": "Display origin/host and tab title in Mac Nexus",
+      "actual_behaviour": "Extension reads tab.title in popup; never sent to native app",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:35",
+      "relevant_source_files": [
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "tabs"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Forward sanitized origin and title over validated native messaging"
+    },
+    {
+      "id": "MN-02-056",
+      "module": "02 - Nexus Media",
+      "feature": "Song title",
+      "expected_behaviour": "Display current track title",
+      "actual_behaviour": "Native AppleScript fetches name of current track",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:25,31",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Verify runtime AppleScript behavior"
+    },
+    {
+      "id": "MN-02-057",
+      "module": "02 - Nexus Media",
+      "feature": "Artist name",
+      "expected_behaviour": "Display current artist name",
+      "actual_behaviour": "Native AppleScript fetches artist of current track",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:25,31",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Verify runtime AppleScript behavior"
+    },
+    {
+      "id": "MN-02-058",
+      "module": "02 - Nexus Media",
+      "feature": "Album artwork",
+      "expected_behaviour": "Fetch and display track artwork",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "MediaSession lacks artwork URL/Data",
+      "evidence": "MediaStore.swift:4-7",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Fetch artwork via player AppleScript or Media Session metadata"
+    },
+    {
+      "id": "MN-02-059",
+      "module": "02 - Nexus Media",
+      "feature": "Playback duration",
+      "expected_behaviour": "Display total track duration",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "MediaSession lacks duration",
+      "evidence": "MediaStore.swift:4-7",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Query player duration property"
+    },
+    {
+      "id": "MN-02-060",
+      "module": "02 - Nexus Media",
+      "feature": "Playback position",
+      "expected_behaviour": "Display/track elapsed playback position",
+      "actual_behaviour": "Extension reads el.currentTime; native omits position",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:5; MediaStore.swift:4-7",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Read player position in AppleScript and browser bridge"
+    },
+    {
+      "id": "MN-02-061",
+      "module": "02 - Nexus Media",
+      "feature": "Play and pause",
+      "expected_behaviour": "Toggle play/pause per session",
+      "actual_behaviour": "Native runs playpause AppleScript; extension toggles el.play()/pause()",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:38-47; popup.js:9",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Verify across native and bridged browser sessions"
+    },
+    {
+      "id": "MN-02-062",
+      "module": "02 - Nexus Media",
+      "feature": "Previous and next track",
+      "expected_behaviour": "Skip backward/forward per session",
+      "actual_behaviour": "Native runs previous track / next track AppleScript",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:39,69",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Support MediaSession skip actions in browser extension"
+    },
+    {
+      "id": "MN-02-063",
+      "module": "02 - Nexus Media",
+      "feature": "Seeking",
+      "expected_behaviour": "Scrub/seek playback timeline",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No seek action in MediaStore or popup.js",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add seek(to:) adapter action"
+    },
+    {
+      "id": "MN-02-064",
+      "module": "02 - Nexus Media",
+      "feature": "Shuffle and repeat controls",
+      "expected_behaviour": "Toggle shuffle and repeat modes",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in MediaStore.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (for Spotify/Music)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Expose capability flags per adapter"
+    },
+    {
+      "id": "MN-02-065",
+      "module": "02 - Nexus Media",
+      "feature": "Playback speed",
+      "expected_behaviour": "Adjust playback rate (e.g. 1.5x)",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in MediaStore.swift and popup.js",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (browser/VLC/IINA)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Support playbackRate in HTML5 extension and video players"
+    },
+    {
+      "id": "MN-02-066",
+      "module": "02 - Nexus Media",
+      "feature": "Individual source volume",
+      "expected_behaviour": "Control per-source playback volume",
+      "actual_behaviour": "Extension adjusts HTMLMediaElement.volume; native MediaStore has no volume slider",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:11,25; MediaStore.swift:39",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add player sound volume AppleScript + Core Audio tap gain"
+    },
+    {
+      "id": "MN-02-067",
+      "module": "02 - Nexus Media",
+      "feature": "Individual source muting",
+      "expected_behaviour": "Mute/unmute a single media source",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in MediaStore and popup.js",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Implement mute per adapter and audio tap"
+    },
+    {
+      "id": "MN-02-068",
+      "module": "02 - Nexus Media",
+      "feature": "Pause all media",
+      "expected_behaviour": "Pause all active native and browser sessions in one click",
+      "actual_behaviour": "Extension has Pause all listed; native MediaStore has no pauseAll",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "popup.js:42; MediaStore.swift:38-47",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "AppleEvents"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add pauseAll() across unified MediaStore"
+    },
+    {
+      "id": "MN-02-069",
+      "module": "02 - Nexus Media",
+      "feature": "Resume all supported media",
+      "expected_behaviour": "Resume previously paused sessions",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in MediaStore and popup.js",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Track pre-pause active IDs for selective resume"
+    },
+    {
+      "id": "MN-02-070",
+      "module": "02 - Nexus Media",
+      "feature": "Audio output selection in Media",
+      "expected_behaviour": "Route or switch output device per media source",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in MediaStore.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "Audio capture / CoreAudio"
+      ],
+      "technical_feasibility": "Medium (device switching global easy; per-app routing complex)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Integrate with Nexus Audio routing"
+    },
+    {
+      "id": "MN-02-071",
+      "module": "02 - Nexus Media",
+      "feature": "Live lyrics",
+      "expected_behaviour": "Display synchronized lyrics from legitimate sources",
+      "actual_behaviour": "Not implemented; system/streaming apps restrict lyrics extraction",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "No public Apple Music/Spotify lyrics API without licensed provider",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Low (licensing & private APIs)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Only integrate if official licensed lyrics API is configured"
+    },
+    {
+      "id": "MN-02-072",
+      "module": "02 - Nexus Media",
+      "feature": "Media prioritization",
+      "expected_behaviour": "Prioritize active foreground/playing source",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Fixed app order in MediaStore.apps",
+      "evidence": "MediaStore.swift:12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Sort playing sessions ahead of paused ones"
+    },
+    {
+      "id": "MN-02-073",
+      "module": "02 - Nexus Media",
+      "feature": "Auto-pause during calls / resume after meetings",
+      "expected_behaviour": "Pause media when call/mic activity starts and resume after",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No call or mic activity monitor",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [
+        "Audio/Mic status"
+      ],
+      "technical_feasibility": "Medium (detect active input stream via CoreAudio)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Observe kAudioDevicePropertyDeviceIsRunningSomewhere on default input"
+    },
+    {
+      "id": "MN-02-074",
+      "module": "02 - Nexus Media",
+      "feature": "Handling terminated apps and closed tabs",
+      "expected_behaviour": "Gracefully remove ended sessions without crashing",
+      "actual_behaviour": "Native filters NSRunningApplication; extension catches scripting errors and rescans",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "MediaStore.swift:15,39; popup.js:16-17,34",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add unit/integration tests with terminated PIDs"
+    },
+    {
+      "id": "MN-02-075",
+      "module": "02 - Nexus Media",
+      "feature": "Protected / DRM-based content handling",
+      "expected_behaviour": "Respect DRM boundaries without bypassing protection",
+      "actual_behaviour": "AppleScript does not touch protected buffers; extension handles DOM play/pause only",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "macOS Core Audio taps and ScreenCaptureKit exclude FairPlay/protected content capture",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Media/MediaStore.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted by OS DRM",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Detect DRM failure codes cleanly and surface user message"
+    },
+    {
+      "id": "MN-03-076",
+      "module": "03 - Nexus Face",
+      "feature": "Camera permission handling",
+      "expected_behaviour": "Request AVCaptureDevice.requestAccess(for: .video) with consent and handle denial",
+      "actual_behaviour": "Requests access explicitly on Start camera; reports denied or cancelled status",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:37-38; NSCameraUsageDescription in Info.plist",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift",
+        "Config/Info.plist"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Test denied and revoked camera states on hardware"
+    },
+    {
+      "id": "MN-03-077",
+      "module": "03 - Nexus Face",
+      "feature": "Face enrollment",
+      "expected_behaviour": "Enroll user face reference securely",
+      "actual_behaviour": "Captures single photo when user-supplied Core ML model is loaded; stores single [Double] in RAM only",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:53-80",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium (no anti-spoofing/threshold yet)",
+      "priority": "P1",
+      "dependencies": [
+        "Core ML embedding model"
+      ],
+      "recommended_next_action": "Add multi-sample enrollment, alignment, and licensed model"
+    },
+    {
+      "id": "MN-03-078",
+      "module": "03 - Nexus Face",
+      "feature": "Multiple-angle facial enrollment",
+      "expected_behaviour": "Capture front/left/right angles during enrollment",
+      "actual_behaviour": "Single-shot capture only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:53-56",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Face enrollment"
+      ],
+      "recommended_next_action": "Guide multi-pose enrollment with head yaw/pitch checks"
+    },
+    {
+      "id": "MN-03-079",
+      "module": "03 - Nexus Face",
+      "feature": "Face detection",
+      "expected_behaviour": "Detect faces on-device using Vision",
+      "actual_behaviour": "Uses VNDetectFaceRectanglesRequest on captured photo CIImage",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:66-67",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Move Vision work off MainActor to serial queue"
+    },
+    {
+      "id": "MN-03-080",
+      "module": "03 - Nexus Face",
+      "feature": "Facial landmarks",
+      "expected_behaviour": "Detect facial landmarks for alignment before embedding",
+      "actual_behaviour": "Not implemented; crops raw bounding box directly",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:69-72; documented as gap in Docs/FACE_MODEL.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High (VNFaceLandmarks2D)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Use VNDetectFaceLandmarksRequest for eye/nose alignment"
+    },
+    {
+      "id": "MN-03-081",
+      "module": "03 - Nexus Face",
+      "feature": "Facial embeddings",
+      "expected_behaviour": "Extract face embedding vector using bundled/verified Core ML model",
+      "actual_behaviour": "No model bundled; requires user to pick external .mlmodel/.mlpackage/.mlmodelc (image -> 1..4096 multiArray)",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "FaceStore.swift:23-33,72-75; Docs/FACE_MODEL.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera",
+        "File selection"
+      ],
+      "technical_feasibility": "High (once licensed model added)",
+      "security_risk": "Medium (unvalidated external model contract)",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Bundle or integrate a vetted, licensed Core ML face embedding model"
+    },
+    {
+      "id": "MN-03-082",
+      "module": "03 - Nexus Face",
+      "feature": "Facial identity comparison (math)",
+      "expected_behaviour": "Compute cosine similarity between embedding vectors cleanly",
+      "actual_behaviour": "FaceMath.cosine validates length, finiteness, non-zero norm, clamps [-1, 1]",
+      "implementation_status": "VERIFIED WORKING",
+      "test_status": "Passed (verified on macOS)",
+      "evidence": "CoreTests.testFaceMath passed (4 assertions) via swift test",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceMath.swift",
+        "Tests/MacNexusTests/CoreTests.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Keep unit coverage and add batch/threshold tests"
+    },
+    {
+      "id": "MN-03-083",
+      "module": "03 - Nexus Face",
+      "feature": "End-to-end facial identity comparison",
+      "expected_behaviour": "Compare live camera capture against enrolled template",
+      "actual_behaviour": "Implemented in FaceStore.process(data:error:), but blocked on external Core ML model + hardware test",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "FaceStore.swift:61-80",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift",
+        "Sources/MacNexus/Modules/Face/FaceMath.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium",
+      "priority": "P1",
+      "dependencies": [
+        "Facial embeddings"
+      ],
+      "recommended_next_action": "Test end-to-end with consenting test subjects and real model"
+    },
+    {
+      "id": "MN-03-084",
+      "module": "03 - Nexus Face",
+      "feature": "Similarity threshold calibration",
+      "expected_behaviour": "Calibrated acceptance threshold based on ROC/FAR/FRR evaluation",
+      "actual_behaviour": "Displays raw cosine score only; explicitly avoids pass/fail decision",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:77,97; Docs/FACE_MODEL.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (needs test dataset + model)",
+      "security_risk": "High (uncalibrated threshold risks false accepts)",
+      "priority": "P1",
+      "dependencies": [
+        "Facial embeddings"
+      ],
+      "recommended_next_action": "Evaluate FAR/FRR across test set before adding decision logic"
+    },
+    {
+      "id": "MN-03-085",
+      "module": "03 - Nexus Face",
+      "feature": "Recognition speed & off-main execution",
+      "expected_behaviour": "Run capture and ML inference smoothly without blocking UI",
+      "actual_behaviour": "Runs session.startRunning(), VNImageRequestHandler, CIContext() synchronously on @MainActor!",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:9,47,61-80",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Move AVCaptureSession and Vision/CoreML inference to dedicated serial queues"
+    },
+    {
+      "id": "MN-03-086",
+      "module": "03 - Nexus Face",
+      "feature": "Multiple authorized profiles",
+      "expected_behaviour": "Support multiple enrolled face profiles",
+      "actual_behaviour": "Single optional template: [Double]?",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:20",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Support labeled profile list in memory/encrypted store"
+    },
+    {
+      "id": "MN-03-087",
+      "module": "03 - Nexus Face",
+      "feature": "Low-light / appearance / glasses / pose robustness",
+      "expected_behaviour": "Validate performance across lighting, glasses, and head angles",
+      "actual_behaviour": "No calibration, quality gating, or pose checks",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:66-72",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "Medium (limited by RGB webcam)",
+      "security_risk": "Medium",
+      "priority": "P2",
+      "dependencies": [
+        "Facial landmarks"
+      ],
+      "recommended_next_action": "Add VNFaceCaptureQualityRequest and pose filtering"
+    },
+    {
+      "id": "MN-03-088",
+      "module": "03 - Nexus Face",
+      "feature": "Multiple-face detection",
+      "expected_behaviour": "Detect and handle multiple faces in frame",
+      "actual_behaviour": "Rejects capture unless found.count == 1",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:67",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Surface multiple-face state to Shield module"
+    },
+    {
+      "id": "MN-03-089",
+      "module": "03 - Nexus Face",
+      "feature": "Liveness detection / anti-spoofing",
+      "expected_behaviour": "Detect blinks, head movement, and resist photo/video replay",
+      "actual_behaviour": "None implemented; documented explicitly as missing",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:97; Docs/FACE_MODEL.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "Medium (RGB anti-spoofing is weaker than TrueDepth IR)",
+      "security_risk": "High",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add active blink/head-turn challenge + passive texture liveness"
+    },
+    {
+      "id": "MN-03-090",
+      "module": "03 - Nexus Face",
+      "feature": "Encrypted biometric storage",
+      "expected_behaviour": "Persist templates encrypted if persistence is enabled",
+      "actual_behaviour": "Templates kept in RAM only (nil on restart); no Keychain/CryptoKit persistence",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:20,76,97",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (CryptoKit + Keychain key)",
+      "security_risk": "Low (memory-only avoids disk leak)",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "If persistence is added, encrypt with CryptoKit AES-GCM key in Keychain"
+    },
+    {
+      "id": "MN-03-091",
+      "module": "03 - Nexus Face",
+      "feature": "Enrollment deletion",
+      "expected_behaviour": "Delete enrolled face reference immediately",
+      "actual_behaviour": "clearEnrollment() resets template, enrolled flag, and score",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:52,94",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add unit test on FaceStore state cleanup"
+    },
+    {
+      "id": "MN-03-092",
+      "module": "03 - Nexus Face",
+      "feature": "Recovery mechanism",
+      "expected_behaviour": "Fallback mechanism when face recognition fails",
+      "actual_behaviour": "No recovery flow (since no lock/auth gate uses FaceStore)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FaceStore.swift:1-100",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Design fallback when Nexus-local lock features are built"
+    },
+    {
+      "id": "MN-03-093",
+      "module": "03 - Nexus Face",
+      "feature": "Camera shutdown when unnecessary",
+      "expected_behaviour": "Stop camera automatically when leaving Face view",
+      "actual_behaviour": "FaceView.onDisappear calls store.stop(); stopRequested flag handles race",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:51,98",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Verify hardware camera LED turns off immediately on view switch"
+    },
+    {
+      "id": "MN-03-094",
+      "module": "03 - Nexus Face",
+      "feature": "On-device processing & no biometric uploads",
+      "expected_behaviour": "Ensure frames and embeddings never leave the Mac",
+      "actual_behaviour": "Zero network calls in FaceStore.swift; frames/vectors never saved",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FaceStore.swift:1-100",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Maintain strict network isolation in Face module"
+    },
+    {
+      "id": "MN-03-095",
+      "module": "03 - Nexus Face",
+      "feature": "Notch recognition animations",
+      "expected_behaviour": "Show recognition progress in Dynamic Notch",
+      "actual_behaviour": "No integration between FaceStore and IslandController",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "IslandController.swift:21-36",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift",
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Bind optional status indicator when explicitly active"
+    },
+    {
+      "id": "MN-03-096",
+      "module": "03 - Nexus Face",
+      "feature": "Apple Passwords / passkey authorization via webcam Face",
+      "expected_behaviour": "Verify identity via Nexus webcam Face to authorize Apple Passwords or passkeys",
+      "actual_behaviour": "Impossible via public macOS APIs; LocalAuthentication/AuthenticationServices require system-managed Touch ID, Apple Watch, or password; custom webcam cannot satisfy Secure Enclave/Apple Passwords",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "LAPublicDefines.h policies 1-5; AGENTS.md & README.md explicitly document restriction",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [
+        "LocalAuthentication (system-only)"
+      ],
+      "technical_feasibility": "Restricted by Apple OS security boundary",
+      "security_risk": "Critical if bypassed",
+      "priority": "P0",
+      "dependencies": [],
+      "recommended_next_action": "Keep Apple Passwords native; never spoof or intercept system prompts"
+    },
+    {
+      "id": "MN-03-097",
+      "module": "03 - Nexus Face",
+      "feature": "Cross-device iPhone Face ID AutoFill control",
+      "expected_behaviour": "Programmatically drive iPhone Face ID passkey approval from Nexus",
+      "actual_behaviour": "Managed exclusively by macOS/iOS Continuity & AuthenticationServices",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "Apple private/system Continuity flow",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted by Apple OS",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Leave native passkey sheets under macOS control"
+    },
+    {
+      "id": "MN-04-098",
+      "module": "04 - Nexus AI",
+      "feature": "OpenAI / ChatGPT API integration",
+      "expected_behaviour": "Official Responses API request & response parsing",
+      "actual_behaviour": "Implemented (/v1/responses, store:false); request & response parsing unit-tested; no live API call made",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "CoreTests.testAIRequest & testProviderParsing passed; live network untested",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "API key"
+      ],
+      "recommended_next_action": "Run live opt-in test with test key"
+    },
+    {
+      "id": "MN-04-099",
+      "module": "04 - Nexus AI",
+      "feature": "Claude / Anthropic API integration",
+      "expected_behaviour": "Official Messages API request & response parsing",
+      "actual_behaviour": "Implemented (/v1/messages, x-api-key, anthropic-version 2023-06-01); missing-key guard tested",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "AIProvider.swift:59-60,82-83; CoreTests.testAIRequest",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "API key"
+      ],
+      "recommended_next_action": "Test against live Anthropic endpoint and response parsing"
+    },
+    {
+      "id": "MN-04-100",
+      "module": "04 - Nexus AI",
+      "feature": "Gemini / Google API integration",
+      "expected_behaviour": "Official generateContent API request & response parsing",
+      "actual_behaviour": "Implemented (x-goog-api-key header, model path-traversal validation); path check unit-tested",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "AIProvider.swift:61-65,84-85; CoreTests.testAIRequest",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "API key"
+      ],
+      "recommended_next_action": "Test against live Gemini endpoint"
+    },
+    {
+      "id": "MN-04-101",
+      "module": "04 - Nexus AI",
+      "feature": "Grok / Perplexity / DeepSeek / Mistral / OpenRouter APIs",
+      "expected_behaviour": "OpenAI-compatible chat completions adapters",
+      "actual_behaviour": "Implemented endpoint table + bearer auth + choices[0].message.content parser",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "AIProvider.swift:26-35,68-71,88-90",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "API key"
+      ],
+      "recommended_next_action": "Add unit tests for each endpoint URL and response parser"
+    },
+    {
+      "id": "MN-04-102",
+      "module": "04 - Nexus AI",
+      "feature": "Ollama local model integration",
+      "expected_behaviour": "Send prompts to local Ollama server without API key",
+      "actual_behaviour": "Implemented (http://127.0.0.1:11434/api/chat); response parsing unit-tested; local server optional",
+      "implementation_status": "EXTERNAL DEPENDENCY",
+      "test_status": "Blocked (requires external API key, model, or service)",
+      "evidence": "AIProvider.swift:66-67,86-87; CoreTests.testProviderParsing",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Local network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Local Ollama"
+      ],
+      "recommended_next_action": "Test with local Ollama instance"
+    },
+    {
+      "id": "MN-04-103",
+      "module": "04 - Nexus AI",
+      "feature": "Siri / Apple Intelligence integration",
+      "expected_behaviour": "Shortcuts button + AppIntent entry point",
+      "actual_behaviour": "Opens com.apple.shortcuts and defines NexusInfoIntent; Siri exposes no general chat API; SwiftPM packaging lacks guaranteed AppIntents registration",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "AIView.swift:37-39,54-58",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted for general chat; High for AppIntents in Xcode target",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Xcode app target"
+      ],
+      "recommended_next_action": "Move to Xcode app target for AppIntents metadata extraction"
+    },
+    {
+      "id": "MN-04-104",
+      "module": "04 - Nexus AI",
+      "feature": "Microsoft Copilot official integration",
+      "expected_behaviour": "Integrate Copilot where officially supported",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent from AIProvider enum",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "Medium (enterprise Azure/Graph only)",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Evaluate official Microsoft Graph/Azure OpenAI endpoint"
+    },
+    {
+      "id": "MN-04-105",
+      "module": "04 - Nexus AI",
+      "feature": "MLX local inference integration",
+      "expected_behaviour": "Run local MLX Swift models optionally",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No mlx-swift dependency in Package.swift",
+      "relevant_source_files": [
+        "Package.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (mlx-swift on Apple Silicon)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add optional MLX adapter behind budget/memory guard"
+    },
+    {
+      "id": "MN-04-106",
+      "module": "04 - Nexus AI",
+      "feature": "API key Keychain storage",
+      "expected_behaviour": "Save and delete API keys securely in macOS Keychain",
+      "actual_behaviour": "KeychainStore uses SecItemAdd/Update/CopyMatching/Delete with kSecClassGenericPassword",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "KeychainStore.swift:4-24; AIView.swift:42",
+      "relevant_source_files": [
+        "Sources/MacNexus/Core/KeychainStore.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Keychain"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium (no kSecAttrAccessible specified)",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Set kSecAttrAccessibleWhenUnlockedThisDeviceOnly and test CRUD"
+    },
+    {
+      "id": "MN-04-107",
+      "module": "04 - Nexus AI",
+      "feature": "Dynamic model discovery",
+      "expected_behaviour": "Fetch available models from provider endpoints",
+      "actual_behaviour": "Manual free-text TextField only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AIView.swift:41",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add optional /models fetch per provider"
+    },
+    {
+      "id": "MN-04-108",
+      "module": "04 - Nexus AI",
+      "feature": "Streaming responses",
+      "expected_behaviour": "Stream partial tokens live in UI",
+      "actual_behaviour": "Uses non-streaming URLSession.data(for:)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AIProvider.swift:98",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add SSE / NDJSON URLSession.bytes(for:) streaming"
+    },
+    {
+      "id": "MN-04-109",
+      "module": "04 - Nexus AI",
+      "feature": "Markdown rendering & code highlighting",
+      "expected_behaviour": "Render structured markdown and code blocks",
+      "actual_behaviour": "Plain SwiftUI Text(store.response)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AIView.swift:46",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Render AttributedString(markdown:) and code block formatting"
+    },
+    {
+      "id": "MN-04-110",
+      "module": "04 - Nexus AI",
+      "feature": "Conversation history & search",
+      "expected_behaviour": "Multi-turn history, multiple threads, and search",
+      "actual_behaviour": "Single-turn prompt/response strings in memory only; cleared on provider switch",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AIStore.swift:7-9; AIView.swift:35",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add multi-turn message array and optional encrypted local store"
+    },
+    {
+      "id": "MN-04-111",
+      "module": "04 - Nexus AI",
+      "feature": "File, image, document & screen attachments",
+      "expected_behaviour": "Attach files/images/screen captures with consent",
+      "actual_behaviour": "Text prompt only; no attachments",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AIView.swift:43",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Files",
+        "Screen Recording"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium (data exfiltration risk if auto-attached)",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add explicit per-attachment preview and consent"
+    },
+    {
+      "id": "MN-04-112",
+      "module": "04 - Nexus AI",
+      "feature": "Voice input & output",
+      "expected_behaviour": "Speech-to-text input and TTS output",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No Speech/AVSpeechSynthesizer usage",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [
+        "Microphone",
+        "Speech Recognition"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Add opt-in Speech framework dictation"
+    },
+    {
+      "id": "MN-04-113",
+      "module": "04 - Nexus AI",
+      "feature": "Request cancellation & error handling",
+      "expected_behaviour": "Cancel active request and display provider/HTTP errors",
+      "actual_behaviour": "task?.cancel() + AIError enum + HTTP status check + NoRedirectDelegate",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "AIView.swift:25,45; AIProvider.swift:37-48,96-106",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add retry-after / rate-limit 429 messaging"
+    },
+    {
+      "id": "MN-04-114",
+      "module": "04 - Nexus AI",
+      "feature": "Token usage, cost estimation & spending limits",
+      "expected_behaviour": "Track token counts, estimate cost, enforce user budgets",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in AIProvider.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Parse usage fields from responses and track per-provider spend"
+    },
+    {
+      "id": "MN-04-115",
+      "module": "04 - Nexus AI",
+      "feature": "Nexus Council / Router / Fusion",
+      "expected_behaviour": "Parallel multi-provider queries, smart routing, response synthesis",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Single AIStore.provider selection only",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift",
+        "Sources/MacNexus/Modules/AI/AIProvider.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium (multi-provider data exposure without per-provider consent)",
+      "priority": "P2",
+      "dependencies": [
+        "Streaming responses"
+      ],
+      "recommended_next_action": "Implement Council/Router/Fusion with per-provider consent & budget caps"
+    },
+    {
+      "id": "MN-04-116",
+      "module": "04 - Nexus AI",
+      "feature": "Nexus Agent (controlled tool actions)",
+      "expected_behaviour": "AI-assisted actions over Files/Terminal/Space with approval",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No tool-calling loop; read-only TerminalView only",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Critical if unguarded",
+      "priority": "P2",
+      "dependencies": [
+        "Command preview & approval"
+      ],
+      "recommended_next_action": "Build strict allowlisted action proposal + explicit user approval UI"
+    },
+    {
+      "id": "MN-04-117",
+      "module": "04 - Nexus AI",
+      "feature": "Consumer subscription cookie/session reuse",
+      "expected_behaviour": "Use ChatGPT Plus / Claude Pro consumer web sessions as API credits",
+      "actual_behaviour": "Explicitly prohibited; requires official API keys or external website links",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "AIProvider.swift:10-23; AIView.swift:36,49",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/AI/AIProvider.swift",
+        "Sources/MacNexus/Modules/AI/AIView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted by provider ToS and security policy",
+      "security_risk": "Critical if scraped",
+      "priority": "P0",
+      "dependencies": [],
+      "recommended_next_action": "Keep official APIs and browser links strictly separate"
+    },
+    {
+      "id": "MN-05-118",
+      "module": "05 - Nexus Pulse",
+      "feature": "Active CPU cores, Physical RAM capacity, Thermal state, Uptime",
+      "expected_behaviour": "Read basic system specs via ProcessInfo",
+      "actual_behaviour": "Reads activeProcessorCount, physicalMemory, thermalState, systemUptime on timer",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "Compiled; app runs timer without crash",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Verify numbers against sysctl/uptime in UI test"
+    },
+    {
+      "id": "MN-05-119",
+      "module": "05 - Nexus Pulse",
+      "feature": "CPU utilization (real-time)",
+      "expected_behaviour": "Measure actual host CPU user/system/idle utilization",
+      "actual_behaviour": "Not implemented (only core count)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "SystemStore.swift:12-22",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (host_processor_info)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Implement Mach host_processor_info delta sampling"
+    },
+    {
+      "id": "MN-05-120",
+      "module": "05 - Nexus Pulse",
+      "feature": "GPU utilization",
+      "expected_behaviour": "Measure Apple Silicon GPU busy/utilization",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No IOKit IOAccelerator queries",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium (IOReport / IOAccelerator)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Read public IOAccelerator performance stats where available"
+    },
+    {
+      "id": "MN-05-121",
+      "module": "05 - Nexus Pulse",
+      "feature": "Memory utilization, pressure & swap",
+      "expected_behaviour": "Measure active/wired/compressed RAM, memory pressure, swap used",
+      "actual_behaviour": "Only displays total physicalMemory capacity (16.0 GiB)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "SystemStore.swift:14,36",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (host_statistics64 + vm.swapusage)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add Mach vm_statistics64 + sysctl vm.swapusage + DispatchSourceMemoryPressure"
+    },
+    {
+      "id": "MN-05-122",
+      "module": "05 - Nexus Pulse",
+      "feature": "Storage usage & Disk activity",
+      "expected_behaviour": "Show volume free/used and read/write throughput",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in SystemStore.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (URLResourceValues + IOKit)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Read volumeCapacityKey/AvailableCapacityKey and IOBlockStorageDriver stats"
+    },
+    {
+      "id": "MN-05-123",
+      "module": "05 - Nexus Pulse",
+      "feature": "Network upload/download speed",
+      "expected_behaviour": "Measure live interface TX/RX bytes/sec",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No getifaddrs / if_data delta",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (getifaddrs)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Sample getifaddrs AF_LINK ifi_ibytes/obytes deltas"
+    },
+    {
+      "id": "MN-05-124",
+      "module": "05 - Nexus Pulse",
+      "feature": "Hardware temperatures",
+      "expected_behaviour": "Read supported hardware thermal sensors",
+      "actual_behaviour": "Not implemented; only thermalState enum",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "SystemStore.swift:15",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted/Limited on Apple Silicon without private IOHID",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Rely on ProcessInfo.thermalState unless documented public sensor exists"
+    },
+    {
+      "id": "MN-05-125",
+      "module": "05 - Nexus Pulse",
+      "feature": "Process listing, per-process CPU/RAM & energy",
+      "expected_behaviour": "List processes with CPU, RAM, and energy impact",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No proc_listallpids / proc_pidinfo",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (libproc)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add throttled libproc sampling in Performance/Unleashed modes"
+    },
+    {
+      "id": "MN-05-126",
+      "module": "05 - Nexus Pulse",
+      "feature": "Performance history, charts & custom alerts",
+      "expected_behaviour": "Time-series history graphs and threshold alerts",
+      "actual_behaviour": "Single instantaneous snapshot only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "SystemStore.swift:5-11",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (Swift Charts)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Maintain bounded ring buffer (e.g. 60-120 samples) and Swift Charts view"
+    },
+    {
+      "id": "MN-05-127",
+      "module": "05 - Nexus Pulse",
+      "feature": "Monitoring frequency configuration",
+      "expected_behaviour": "Adjust polling interval via Eco/Balanced/Performance/Unleashed",
+      "actual_behaviour": "NexusState.restartMonitoring() changes Timer interval (10s / 3s / 1s / 0.5s)",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "NexusState.swift:6-8,22-28; Module.swift:30-34",
+      "relevant_source_files": [
+        "Sources/MacNexus/Core/NexusState.swift",
+        "Sources/MacNexus/Core/Module.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Gate heavy samplers by active PowerProfile and thermalState"
+    },
+    {
+      "id": "MN-06-128",
+      "module": "06 - Nexus Shield",
+      "feature": "Nexus camera status, stop & clear reference",
+      "expected_behaviour": "Reflect Nexus camera state and let user stop camera or clear template",
+      "actual_behaviour": "Reads FaceStore.cameraRunning and wires Stop / Clear buttons",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShieldView.swift:2-13",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift",
+        "Sources/MacNexus/Modules/Face/FaceStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Verify alongside FaceStore testing"
+    },
+    {
+      "id": "MN-06-129",
+      "module": "06 - Nexus Shield",
+      "feature": "Owner presence & walk-away detection",
+      "expected_behaviour": "Detect enrolled user leaving desk and trigger privacy action",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShieldView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High (requires background Face pipeline)",
+      "security_risk": "Medium",
+      "priority": "P2",
+      "dependencies": [
+        "FaceStore queue & liveness"
+      ],
+      "recommended_next_action": "Build opt-in periodic presence check respecting battery/thermal"
+    },
+    {
+      "id": "MN-06-130",
+      "module": "06 - Nexus Shield",
+      "feature": "Automatic screen lock via supported mechanism",
+      "expected_behaviour": "Lock screen when owner walks away (opt-in)",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in ShieldView.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium (SACLockScreenImmediate is private; CGSession / screensaver or Lock Screen shortcut is safer)",
+      "security_risk": "High if private API",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Use public ScreenSaver / AppleScript / Lock Screen trigger without private frameworks"
+    },
+    {
+      "id": "MN-06-131",
+      "module": "06 - Nexus Shield",
+      "feature": "Shoulder-surfing & additional face detection",
+      "expected_behaviour": "Warn when >1 face appears behind user",
+      "actual_behaviour": "Not implemented in Shield (FaceStore only rejects !=1 face on manual capture)",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShieldView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift"
+      ],
+      "required_permissions": [
+        "Camera"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Feed continuous opt-in face count into Shield alerts"
+    },
+    {
+      "id": "MN-06-132",
+      "module": "06 - Nexus Shield",
+      "feature": "Sensitive-window / private file protection & overlays",
+      "expected_behaviour": "Blur or lock sensitive Nexus views or files",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShieldView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (for Nexus own windows); Restricted for other apps without ScreenRecording/AX",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Implement Nexus-internal privacy lock screen first"
+    },
+    {
+      "id": "MN-06-133",
+      "module": "06 - Nexus Shield",
+      "feature": "System-wide camera & mic usage indicators",
+      "expected_behaviour": "Detect when any macOS app accesses camera or microphone",
+      "actual_behaviour": "Only reports Nexus's own FaceStore.cameraRunning",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShieldView.swift:7,10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium (AVCaptureDevice/CoreAudio device-is-running queries)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Query CoreAudio kAudioDevicePropertyDeviceIsRunningSomewhere for mic/cam"
+    },
+    {
+      "id": "MN-06-134",
+      "module": "06 - Nexus Shield",
+      "feature": "Clipboard privacy & sensitive-info detection",
+      "expected_behaviour": "Detect secrets copied to clipboard and auto-expire",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ClipboardStore stores strings manually without secret scanning",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shield/ShieldView.swift",
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Medium",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Exclude NSPasteboard concealed/transient types (org.nspasteboard.ConcealedType)"
+    },
+    {
+      "id": "MN-07-135",
+      "module": "07 - Nexus Energy",
+      "feature": "Battery percentage, charging status & power source",
+      "expected_behaviour": "Read current battery %, charging state, and AC/Battery source",
+      "actual_behaviour": "SystemStore uses IOPSCopyPowerSourcesInfo/List/Description; EnergyView renders UI",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "SystemStore.swift:16-22; EnergyView.swift:7-8",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Pulse/SystemStore.swift",
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Verify on battery-powered MacBook unplugged vs plugged in"
+    },
+    {
+      "id": "MN-07-136",
+      "module": "07 - Nexus Energy",
+      "feature": "Battery health, cycle count & max capacity",
+      "expected_behaviour": "Display battery cycle count, design vs max capacity, health %",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "EnergyView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium (IOKit AppleSmartBattery registry read-only)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Read AppleSmartBattery CycleCount/MaxCapacity/DesignCapacity via IOKit"
+    },
+    {
+      "id": "MN-07-137",
+      "module": "07 - Nexus Energy",
+      "feature": "Charging history, discharge rate & remaining time",
+      "expected_behaviour": "Track discharge wattage/mA, time remaining, and charge curves",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "EnergyView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (IOPSCopyPowerSourcesInfo keys)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Read kIOPSTimeToEmptyKey / InstantAmperage / Voltage"
+    },
+    {
+      "id": "MN-07-138",
+      "module": "07 - Nexus Energy",
+      "feature": "Application energy estimates & degradation analysis",
+      "expected_behaviour": "Estimate per-app energy impact and battery wear trends",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "EnergyView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Medium",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Compute relative CPU+wake energy heuristic clearly labeled as estimate"
+    },
+    {
+      "id": "MN-07-139",
+      "module": "07 - Nexus Energy",
+      "feature": "Power profiles (Eco/Balanced/Performance/Unleashed)",
+      "expected_behaviour": "Control resource budgets across modules per selected profile",
+      "actual_behaviour": "Only adjusts SystemStore polling timer interval (10s / 3s / 1s / 0.5s)",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "NexusState.swift:6-8,22-28; FEATURE_STATUS.md:23",
+      "relevant_source_files": [
+        "Sources/MacNexus/Core/NexusState.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Propagate PowerProfile to Media, Face, Files, and AI background workers"
+    },
+    {
+      "id": "MN-07-140",
+      "module": "07 - Nexus Energy",
+      "feature": "Power-source automation & battery alerts",
+      "expected_behaviour": "Trigger profile/alerts on AC unplug or low battery",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "No threshold check or power-source trigger",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Emit powerStateChanged events to Flow module"
+    },
+    {
+      "id": "MN-07-141",
+      "module": "07 - Nexus Energy",
+      "feature": "Charging limit hardware control (e.g. 80% cap)",
+      "expected_behaviour": "Cap battery charge at user percentage",
+      "actual_behaviour": "Restricted; public macOS APIs do not support modifying SMC charging thresholds without private SMC keys/privileged helper",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "EnergyView.swift:10; AGENTS.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Energy/EnergyView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted (requires private AppleSMC + root helper)",
+      "security_risk": "High if SMC modified",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Provide advisory charging alerts only; never write undocumented SMC keys"
+    },
+    {
+      "id": "MN-08-142",
+      "module": "08 - Nexus Files",
+      "feature": "Folder selection & immediate directory browsing",
+      "expected_behaviour": "Choose folder via NSOpenPanel, list non-hidden items, filter by name, open, send to Shelf",
+      "actual_behaviour": "Implemented in FilesView using contentsOfDirectory + NSWorkspace.open + shelf.add",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FilesView.swift:3-26",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Test with empty/large/unreadable directories"
+    },
+    {
+      "id": "MN-08-143",
+      "module": "08 - Nexus Files",
+      "feature": "Dual-pane management & file operations (copy/move/delete/Trash/undo/batch rename)",
+      "expected_behaviour": "Perform full file management safely with Trash and Undo",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:17",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium (file deletion risk without Trash/Undo)",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add FileManager.trashItem + NSUndoManager + explicit confirmation"
+    },
+    {
+      "id": "MN-08-144",
+      "module": "08 - Nexus Files",
+      "feature": "Recursive indexing, metadata & natural-language search",
+      "expected_behaviour": "Fast recursive search, metadata filtering, Spotlight/NL queries",
+      "actual_behaviour": "Immediate folder substring match only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:14,17",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High (FileManager.enumerator / MDQuery)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add cancellable background enumerator with memory bounds"
+    },
+    {
+      "id": "MN-08-145",
+      "module": "08 - Nexus Files",
+      "feature": "Duplicate detection with cryptographic hashes",
+      "expected_behaviour": "Identify duplicate files via size prefilter + SHA-256",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:17",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High (CryptoKit SHA256)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Stream chunked SHA-256 hashing on utility queue"
+    },
+    {
+      "id": "MN-08-146",
+      "module": "08 - Nexus Files",
+      "feature": "Quick Look previews, categorization, large files & app leftovers",
+      "expected_behaviour": "Preview files, group by type/size, inspect leftovers",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:17",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High (QLPreviewPanel)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Integrate QLPreviewPanel and type/size facets"
+    },
+    {
+      "id": "MN-08-147",
+      "module": "08 - Nexus Files",
+      "feature": "AI-assisted file organization & secure file storage",
+      "expected_behaviour": "Propose folder organization with approval and encrypt private files",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:17",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Propose non-destructive move plans requiring confirmation"
+    },
+    {
+      "id": "MN-08-148",
+      "module": "08 - Nexus Files",
+      "feature": "Hidden files, permissions, external drives & iCloud Drive",
+      "expected_behaviour": "Inspect permissions, toggle hidden files, handle removable/iCloud placeholders",
+      "actual_behaviour": "Skips hidden files unconditionally; no iCloud/volume handling",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FilesView.swift:23",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Files/FilesView.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add hidden toggle and NSURLUbiquitousItem status display"
+    },
+    {
+      "id": "MN-09-149",
+      "module": "09 - Nexus Audio",
+      "feature": "Per-application audio mixer UI surface",
+      "expected_behaviour": "Display audio mixer status and discovered media apps",
+      "actual_behaviour": "Renders honest placeholder UI ('Audio engine not connected'), note, Media refresh button, and Apple docs link",
+      "implementation_status": "UI ONLY",
+      "test_status": "Compiled; UI only (no backend to test)",
+      "evidence": "AudioView.swift:2-14",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift",
+        "Sources/MacNexus/Modules/Media/MediaStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Keep honest labels until process-tap DSP engine works"
+    },
+    {
+      "id": "MN-09-150",
+      "module": "09 - Nexus Audio",
+      "feature": "Core Audio process taps (AudioHardwareCreateProcessTap)",
+      "expected_behaviour": "Tap individual process audio and suppress original output cleanly",
+      "actual_behaviour": "Not implemented; AudioHardwareCreateProcessTap confirmed present in macOS 26.5 SDK CoreAudio.tbd",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AudioView.swift:7-8; CoreAudio.framework/Headers/AudioHardwareTapping.h verified in SDK",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift"
+      ],
+      "required_permissions": [
+        "NSAudioCaptureUsageDescription"
+      ],
+      "technical_feasibility": "High (macOS 14.2+ public Core Audio tap API)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Build AudioEngine PoC with aggregate device, tap, IOProc, and clean teardown"
+    },
+    {
+      "id": "MN-09-151",
+      "module": "09 - Nexus Audio",
+      "feature": "Per-app volume, muting, balance, EQ & normalization",
+      "expected_behaviour": "Real-time gain, mute, EQ, limiter, and loudness normalization per app",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "AudioView.swift:7-8",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift"
+      ],
+      "required_permissions": [
+        "Audio capture"
+      ],
+      "technical_feasibility": "High (vDSP / AVAudioUnitEQ on RT-safe audio callback)",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Implement lock-free gain + limiter first, then EQ"
+    },
+    {
+      "id": "MN-09-152",
+      "module": "09 - Nexus Audio",
+      "feature": "Master volume, audio ducking & meeting detection",
+      "expected_behaviour": "Control master output and duck media during calls",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in AudioView.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift"
+      ],
+      "required_permissions": [
+        "Audio capture"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Add CoreAudio master volume and active-mic ducking"
+    },
+    {
+      "id": "MN-09-153",
+      "module": "09 - Nexus Audio",
+      "feature": "Per-app output device routing & multi-device switching",
+      "expected_behaviour": "Route different apps to different speakers/AirPods/USB devices",
+      "actual_behaviour": "Not implemented; simultaneous independent multi-device clock sync requires per-app aggregate devices",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in AudioView.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift"
+      ],
+      "required_permissions": [
+        "Audio capture"
+      ],
+      "technical_feasibility": "Medium (clock drift & latency across output devices)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Support per-app target output device selection with drift compensation"
+    },
+    {
+      "id": "MN-09-154",
+      "module": "09 - Nexus Audio",
+      "feature": "Audio spectrum visualization & profiles (Music/Cinema/Gaming)",
+      "expected_behaviour": "Real-time FFT spectrum and saved per-app audio profiles",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in AudioView.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift"
+      ],
+      "required_permissions": [
+        "Audio capture"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [
+        "Core Audio process taps"
+      ],
+      "recommended_next_action": "Add lock-free ring buffer FFT feeding SwiftUI Canvas"
+    },
+    {
+      "id": "MN-09-155",
+      "module": "09 - Nexus Audio",
+      "feature": "Browser-tab-level audio mixer & DRM audio",
+      "expected_behaviour": "Separate per-tab volume beyond HTMLMediaElement & capture DRM audio",
+      "actual_behaviour": "HTML5 tab volume works in standalone BrowserExtension only; Core Audio taps capture per-process (browser-wide) and macOS excludes FairPlay DRM audio",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "popup.js:11; macOS process taps operate per-PID, not per-tab, and exclude DRM",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Audio/AudioView.swift",
+        "BrowserExtension/manifest.json",
+        "BrowserExtension/popup.html",
+        "BrowserExtension/popup.js"
+      ],
+      "required_permissions": [
+        "Audio capture"
+      ],
+      "technical_feasibility": "Restricted for DRM & native per-tab CoreAudio isolation",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Combine browser extension element volume with per-process Core Audio taps"
+    },
+    {
+      "id": "MN-10-156",
+      "module": "10 - Nexus Clip",
+      "feature": "Manual text clipboard capture, copy & clear (30-item RAM history)",
+      "expected_behaviour": "Capture text on explicit click, dedupe up to 30 items, copy back, clear",
+      "actual_behaviour": "Implemented in ClipboardStore + ClipboardView",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ClipboardStore.swift:4-25",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low (manual only avoids passive secret harvesting)",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add unit tests for 30-item eviction and deduplication"
+    },
+    {
+      "id": "MN-10-157",
+      "module": "10 - Nexus Clip",
+      "feature": "Optional background capture with sensitive-content exclusion",
+      "expected_behaviour": "Watch NSPasteboard changeCount while excluding password managers/concealed types",
+      "actual_behaviour": "Not implemented; capture is strictly manual",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ClipboardStore.swift:6-11",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (org.nspasteboard.ConcealedType / TransientType)",
+      "security_risk": "High if auto-captured without exclusions",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Implement opt-in changeCount watcher honoring NSPasteboard exclusion markers"
+    },
+    {
+      "id": "MN-10-158",
+      "module": "10 - Nexus Clip",
+      "feature": "Image, file & rich-text clipboard history + previews + search + pins",
+      "expected_behaviour": "Support images/files/RTF, search, pinning, snippet collections",
+      "actual_behaviour": "String-only entries; no search, pins, or previews",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ClipboardStore.swift:5,8",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Model typed ClipboardEntry enum with bounded memory/disk limits"
+    },
+    {
+      "id": "MN-10-159",
+      "module": "10 - Nexus Clip",
+      "feature": "Encrypted clipboard persistence, expiration & auto-cleanup",
+      "expected_behaviour": "Persist non-sensitive history encrypted and auto-expire",
+      "actual_behaviour": "Memory-only array",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ClipboardStore.swift:5,10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (CryptoKit)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add optional CryptoKit encrypted storage + TTL purge"
+    },
+    {
+      "id": "MN-10-160",
+      "module": "10 - Nexus Clip",
+      "feature": "OCR & AI clipboard actions (rewrite/summarize/translate)",
+      "expected_behaviour": "Extract text from clipboard images and process via opt-in AI",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in ClipboardStore.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High (Vision VNRecognizeTextRequest + AIStore)",
+      "security_risk": "Medium (avoid silent cloud upload)",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Require explicit user action & AI consent before sending clipboard text"
+    },
+    {
+      "id": "MN-10-161",
+      "module": "10 - Nexus Clip",
+      "feature": "Global shortcut, Notch & Shelf integration",
+      "expected_behaviour": "Trigger Clip picker globally, in Notch, and send items to Shelf",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in ClipboardStore.swift and IslandController.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Clip/ClipboardStore.swift",
+        "Sources/MacNexus/Modules/Island/IslandController.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add Clip tab to IslandPanelView and RegisterEventHotKey"
+    },
+    {
+      "id": "MN-11-162",
+      "module": "11 - Nexus Space",
+      "feature": "Accessibility permission request & check",
+      "expected_behaviour": "Prompt user for Accessibility trust and report status",
+      "actual_behaviour": "Uses AXIsProcessTrustedWithOptions and AXIsProcessTrusted",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "WindowStore.swift:16,18",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [
+        "Accessibility"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Verify permission prompt and denial handling"
+    },
+    {
+      "id": "MN-11-163",
+      "module": "11 - Nexus Space",
+      "feature": "Left and right half-screen tiling of last active app",
+      "expected_behaviour": "Tile previous frontmost app's focused window to left/right half of main screen",
+      "actual_behaviour": "Tracks NSWorkspace didActivateApplicationNotification; converts Cocoa bottom-left to AX top-left coordinates",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "WindowStore.swift:10-30",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [
+        "Accessibility"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Test across multiple apps and non-primary monitors"
+    },
+    {
+      "id": "MN-11-164",
+      "module": "11 - Nexus Space",
+      "feature": "Quarter-screen, center, custom resize & drag-to-snap",
+      "expected_behaviour": "Additional tiling geometries and mouse drag snap zones",
+      "actual_behaviour": "Left/right halves only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "WindowStore.swift:25-26,38",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [
+        "Accessibility"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Parameterize layout rects (quarters, thirds, center, maximize)"
+    },
+    {
+      "id": "MN-11-165",
+      "module": "11 - Nexus Space",
+      "feature": "Global keyboard shortcuts & workspace profile restoration",
+      "expected_behaviour": "Trigger tiling by hotkeys and save/restore multi-app layouts",
+      "actual_behaviour": "No hotkeys or layout persistence",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "WindowStore.swift:40",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [
+        "Accessibility"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add Carbon hotkeys and codable workspace profiles"
+    },
+    {
+      "id": "MN-11-166",
+      "module": "11 - Nexus Space",
+      "feature": "Multiple monitor support & display coordinate translation",
+      "expected_behaviour": "Tile on window's current screen and move across monitors",
+      "actual_behaviour": "Hardcodes NSScreen.main and assumes primary screen alignment",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "WindowStore.swift:19,24,40",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [
+        "Accessibility"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Resolve screen containing target window frame before AX conversion"
+    },
+    {
+      "id": "MN-11-167",
+      "module": "11 - Nexus Space",
+      "feature": "Always-on-top for arbitrary third-party windows",
+      "expected_behaviour": "Pin third-party app windows above others",
+      "actual_behaviour": "Restricted on macOS without private SkyLight/CGS window-level hooks or code injection",
+      "implementation_status": "RESTRICTED",
+      "test_status": "Blocked by macOS / OS policy",
+      "evidence": "Absent; public AXUIElement cannot force kCGFloatingWindowLevel on other processes",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Space/WindowStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "Restricted by macOS WindowServer isolation",
+      "security_risk": "High if private APIs used",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Limit always-on-top to Nexus's own NSPanel windows"
+    },
+    {
+      "id": "MN-12-168",
+      "module": "12 - Nexus Connect",
+      "feature": "Apple Continuity guide & Finder AirDrop shortcut",
+      "expected_behaviour": "Link Apple Continuity docs and open Finder AirDrop",
+      "actual_behaviour": "Buttons open support URL and AirDrop.app",
+      "implementation_status": "UI ONLY",
+      "test_status": "Compiled; UI only (no backend to test)",
+      "evidence": "ConnectView.swift:3-12",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Connect/ConnectView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Keep honest handoff to system UI"
+    },
+    {
+      "id": "MN-12-169",
+      "module": "12 - Nexus Connect",
+      "feature": "Apple device status, AirPods battery, Continuity/Handoff integration",
+      "expected_behaviour": "Show iPhone/iPad/Watch/AirPods status and Handoff controls",
+      "actual_behaviour": "Not implemented; Apple keeps Continuity/AirPods battery internals mostly private/system-managed",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ConnectView.swift:9; Apple Continuity protocols are private",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Connect/ConnectView.swift"
+      ],
+      "required_permissions": [
+        "Bluetooth"
+      ],
+      "technical_feasibility": "Restricted for private Continuity/AirPods battery; High for standard Bluetooth device state",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add standard IOBluetooth/CoreBluetooth connected device list without claiming private battery telemetry"
+    },
+    {
+      "id": "MN-13-170",
+      "module": "13 - Nexus Flow",
+      "feature": "Manual cross-module action buttons",
+      "expected_behaviour": "Trigger shelf open, system+media refresh, and Eco profile",
+      "actual_behaviour": "Three manual buttons mutating NexusState",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "FlowView.swift:2-13",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Flow/FlowView.swift",
+        "Sources/MacNexus/Core/NexusState.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Preserve explicit user-trigger semantics"
+    },
+    {
+      "id": "MN-13-171",
+      "module": "13 - Nexus Flow",
+      "feature": "Trigger engine (time/app/battery/device/file/media/idle/presence)",
+      "expected_behaviour": "Run automated rules on system and app events",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FlowView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Flow/FlowView.swift"
+      ],
+      "required_permissions": [
+        "Varies per trigger"
+      ],
+      "technical_feasibility": "High (requires typed Core event bus)",
+      "security_risk": "Medium",
+      "priority": "P2",
+      "dependencies": [
+        "Core EventBus"
+      ],
+      "recommended_next_action": "Build typed NexusEvent bus and rule evaluator"
+    },
+    {
+      "id": "MN-13-172",
+      "module": "13 - Nexus Flow",
+      "feature": "Visual workflow editor, conditionals, persistence & logs",
+      "expected_behaviour": "Create, persist, import/export, test, and audit workflows",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FlowView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Flow/FlowView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Define Codable FlowRule schema with dry-run & approval gates"
+    },
+    {
+      "id": "MN-13-173",
+      "module": "13 - Nexus Flow",
+      "feature": "AI-generated workflows & guarded shell/Shortcuts actions",
+      "expected_behaviour": "Generate workflow proposals with strict confirmation before external/destructive runs",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "FlowView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Flow/FlowView.swift"
+      ],
+      "required_permissions": [
+        "Automation"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Critical if auto-executed",
+      "priority": "P2",
+      "dependencies": [
+        "Nexus Agent approval gate"
+      ],
+      "recommended_next_action": "Require explicit diff/command preview before any execution"
+    },
+    {
+      "id": "MN-14-174",
+      "module": "14 - Nexus Terminal",
+      "feature": "Fixed read-only diagnostic commands",
+      "expected_behaviour": "Execute allowlisted /usr/bin/sw_vers, /bin/df, /usr/bin/uname safely",
+      "actual_behaviour": "Spawns Process directly without shell interpolation on detached utility task",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "TerminalView.swift:2-23",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Terminal/TerminalView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add process timeout and cancellation support"
+    },
+    {
+      "id": "MN-14-175",
+      "module": "14 - Nexus Terminal",
+      "feature": "Natural-language command generation, explanation & risk detection",
+      "expected_behaviour": "Translate intent to previewed shell command with destructive/sudo warnings",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "TerminalView.swift:10",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Terminal/TerminalView.swift"
+      ],
+      "required_permissions": [
+        "Network (if cloud AI)"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Critical if executed without approval",
+      "priority": "P2",
+      "dependencies": [
+        "Nexus AI"
+      ],
+      "recommended_next_action": "Generate proposals only; highlight sudo/rm/curl|sh risks and require explicit approval"
+    },
+    {
+      "id": "MN-14-176",
+      "module": "14 - Nexus Terminal",
+      "feature": "Interactive approved command execution, streaming output, CWD & logs",
+      "expected_behaviour": "Run user-approved commands with streaming stdout/stderr, timeout, cancel, history",
+      "actual_behaviour": "Not implemented; single read-only buffer only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "TerminalView.swift:10,16-19",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Terminal/TerminalView.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "High",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Use FileHandle.readabilityHandler streaming + cancel/timeout + audit log"
+    },
+    {
+      "id": "MN-15-177",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Drag-and-drop file/URL holding & NSOpenPanel picker",
+      "expected_behaviour": "Accept dropped URLs and multi-selected files/folders",
+      "actual_behaviour": "ShelfView .dropDestination(for: URL.self) + NSOpenPanel chooseFiles()",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShelfStore.swift:20-23,54-56",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Test dropping multiple files, folders, and web URLs"
+    },
+    {
+      "id": "MN-15-178",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Automatic persistence across app restarts",
+      "expected_behaviour": "Persist shelf URL references in UserDefaults",
+      "actual_behaviour": "Encodes [ShelfItem] to JSON in UserDefaults (nexus.shelf.references.v1)",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShelfStore.swift:11-12,19",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add security-scoped bookmarks if App Sandbox is enabled"
+    },
+    {
+      "id": "MN-15-179",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Security-scoped bookmarks",
+      "expected_behaviour": "Durable sandbox-safe file bookmarks across restarts",
+      "actual_behaviour": "Stores plain URLs only; breaks under App Sandbox after restart",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShelfStore.swift:5,19; AGENTS.md",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [
+        "App Sandbox bookmarks"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Store URL.bookmarkData(options: .withSecurityScope)"
+    },
+    {
+      "id": "MN-15-180",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Dragging files out, opening & reference-only removal",
+      "expected_behaviour": "Drag item URLs out to other apps; remove ref without deleting original",
+      "actual_behaviour": ".draggable(item.url), NSWorkspace.open, and items.removeAll",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShelfStore.swift:17,63-65,70",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Add unit test confirming remove() never deletes disk files"
+    },
+    {
+      "id": "MN-15-181",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Native AirDrop & NSSharingServicePicker",
+      "expected_behaviour": "Share selected valid files via native AirDrop and macOS Share sheet",
+      "actual_behaviour": "Uses NSSharingService(named: .sendViaAirDrop) and NSSharingServicePicker",
+      "implementation_status": "IMPLEMENTED BUT UNTESTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShelfStore.swift:27-46,68",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P1",
+      "dependencies": [],
+      "recommended_next_action": "Verify AirDrop and Share sheet behavior with valid and missing files"
+    },
+    {
+      "id": "MN-15-182",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Missing/moved file indicator & undo",
+      "expected_behaviour": "Visually mark broken file references and allow undo removal",
+      "actual_behaviour": "validURLs() filters missing files on share, but UI shows no broken indicator and no undo",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "test_status": "Compiled; interactive/hardware runtime test not executed",
+      "evidence": "ShelfStore.swift:24-26,69",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Show missing-file badge and wire NSUndoManager"
+    },
+    {
+      "id": "MN-15-183",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Multiple shelves (named/pinned/temp/private/screenshot/download)",
+      "expected_behaviour": "Organize items across named, temporary, and Face-protected private shelves",
+      "actual_behaviour": "Single flat items array only",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShelfStore.swift:9",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Model ShelfCollection array with per-shelf retention policy"
+    },
+    {
+      "id": "MN-15-184",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Quick Look, text snippets, search & duplicate warning",
+      "expected_behaviour": "Preview items with Quick Look, hold text snippets, search items",
+      "actual_behaviour": "URLs only; no Quick Look, search, or snippet cards",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShelfStore.swift:4-7,59-66",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [],
+      "technical_feasibility": "High",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add Quick Look preview and snippet support"
+    },
+    {
+      "id": "MN-15-185",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "File tools (ZIP, image/PDF/video conversion, encryption)",
+      "expected_behaviour": "Compress, convert, merge/split PDFs, encrypt before sharing",
+      "actual_behaviour": "Not implemented",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "Absent in ShelfStore.swift",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [
+        "User-selected files"
+      ],
+      "technical_feasibility": "High (Archive/PDFKit/ImageIO/AVAssetExportSession/CryptoKit)",
+      "security_risk": "Low",
+      "priority": "P2",
+      "dependencies": [],
+      "recommended_next_action": "Add non-destructive export-to-temp-or-chosen-folder utilities"
+    },
+    {
+      "id": "MN-15-186",
+      "module": "15 - Nexus Shelf & Share",
+      "feature": "Direct cloud drives (Google Drive/OneDrive), QR & local network transfer",
+      "expected_behaviour": "Share via official cloud APIs, local Wi-Fi transfer, or QR links",
+      "actual_behaviour": "Only via whatever extensions user installed in NSSharingServicePicker",
+      "implementation_status": "MISSING",
+      "test_status": "Not applicable (not implemented)",
+      "evidence": "ShelfStore.swift:44,70",
+      "relevant_source_files": [
+        "Sources/MacNexus/Modules/Shelf/ShelfStore.swift"
+      ],
+      "required_permissions": [
+        "Network"
+      ],
+      "technical_feasibility": "High",
+      "security_risk": "Medium",
+      "priority": "P3",
+      "dependencies": [],
+      "recommended_next_action": "Keep native Share menu as primary; add optional QR generator for URLs"
+    }
+  ]
+}

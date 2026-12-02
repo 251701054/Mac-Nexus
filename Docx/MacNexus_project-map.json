@@ -1,0 +1,162 @@
+{
+  "name": "Mac Nexus",
+  "version": "0.1.0",
+  "platform": "macOS 15+",
+  "entrypoint": "Sources/MacNexus/App/MacNexusApp.swift",
+  "agentInstructions": "AGENTS.md",
+  "status": "Docs/FEATURE_STATUS.md",
+  "files": [
+    {
+      "path": ".gitignore",
+      "role": "Repository metadata or guide"
+    },
+    {
+      "path": "AGENTS.md",
+      "role": "Repository metadata or guide"
+    },
+    {
+      "path": "BrowserExtension/manifest.json",
+      "role": "Standalone Chromium extension"
+    },
+    {
+      "path": "BrowserExtension/popup.html",
+      "role": "Standalone Chromium extension"
+    },
+    {
+      "path": "BrowserExtension/popup.js",
+      "role": "Standalone Chromium extension"
+    },
+    {
+      "path": "Config/Info.plist",
+      "role": "Bundle configuration"
+    },
+    {
+      "path": "Docs/ARCHITECTURE.md",
+      "role": "Development documentation"
+    },
+    {
+      "path": "Docs/FACE_MODEL.md",
+      "role": "Development documentation"
+    },
+    {
+      "path": "Docs/FEATURE_STATUS.md",
+      "role": "Development documentation"
+    },
+    {
+      "path": "Docs/TESTING.md",
+      "role": "Development documentation"
+    },
+    {
+      "path": "Package.swift",
+      "role": "Repository metadata or guide"
+    },
+    {
+      "path": "README.md",
+      "role": "Repository metadata or guide"
+    },
+    {
+      "path": "Scripts/build-app.sh",
+      "role": "Build tooling"
+    },
+    {
+      "path": "Sources/MacNexus/App/DashboardView.swift",
+      "role": "Application entry point and dashboard"
+    },
+    {
+      "path": "Sources/MacNexus/App/MacNexusApp.swift",
+      "role": "Application entry point and dashboard"
+    },
+    {
+      "path": "Sources/MacNexus/Core/KeychainStore.swift",
+      "role": "Shared module metadata, state, and Keychain"
+    },
+    {
+      "path": "Sources/MacNexus/Core/Module.swift",
+      "role": "Shared module metadata, state, and Keychain"
+    },
+    {
+      "path": "Sources/MacNexus/Core/NexusState.swift",
+      "role": "Shared module metadata, state, and Keychain"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/AI/AIProvider.swift",
+      "role": "AI transport and UI"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/AI/AIView.swift",
+      "role": "AI transport and UI"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Audio/AudioView.swift",
+      "role": "Mixer development surface"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Clip/ClipboardStore.swift",
+      "role": "Clipboard store"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Connect/ConnectView.swift",
+      "role": "Apple device links"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Energy/EnergyView.swift",
+      "role": "Battery view"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Face/FaceMath.swift",
+      "role": "Face camera, embedding math and UI"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Face/FaceStore.swift",
+      "role": "Face camera, embedding math and UI"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Files/FilesView.swift",
+      "role": "Folder browser"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Flow/FlowView.swift",
+      "role": "Manual automation"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Island/IslandController.swift",
+      "role": "Floating notch panel"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Media/MediaStore.swift",
+      "role": "Native media adapters"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Pulse/SystemStore.swift",
+      "role": "System metrics"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Shelf/ShelfStore.swift",
+      "role": "File holding and sharing"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Shield/ShieldView.swift",
+      "role": "Privacy interface"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Space/WindowStore.swift",
+      "role": "Window tiling"
+    },
+    {
+      "path": "Sources/MacNexus/Modules/Terminal/TerminalView.swift",
+      "role": "Read-only diagnostics"
+    },
+    {
+      "path": "Tests/MacNexusTests/CoreTests.swift",
+      "role": "Unit tests"
+    },
+    {
+      "path": "PROJECT_STRUCTURE.md",
+      "role": "Human-readable source map"
+    },
+    {
+      "path": "project-map.json",
+      "role": "Machine-readable source map"
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "project": "Mac Nexus",
+  "version": "0.1.0",
+  "generated_at": "2026-11-29",
+  "issues": [
+    {
+      "id": "ISS-001",
+      "title": "Default CLT SDK (MacOSX27.2.sdk) fails compilation due to missing SwiftUIMacros plugin",
+      "severity": "P0",
+      "affected_modules": ["All SwiftUI Modules", "Build Tooling"],
+      "reproduction_steps": [
+        "Ensure active developer directory is /Library/Developer/CommandLineTools without full Xcode.",
+        "Run swift build -c release using default MacOSX27.2.sdk."
+      ],
+      "evidence": "error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found.",
+      "recommended_fix": "Require full Xcode 16+ for MacOSX27+ SDKs, or select MacOSX26.5.sdk as handled by Scripts/build-app.sh.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Scripts/build-app.sh validates toolchain/SDK compatibility and fails fast with actionable message or selects compatible SDK.",
+        "swift build -c release exits 0."
+      ]
+    },
+    {
+      "id": "ISS-002",
+      "title": "XCTest unavailable and TestingMacros requires explicit plugin-path under standalone CLT",
+      "severity": "P1",
+      "affected_modules": ["Tests/MacNexusTests"],
+      "reproduction_steps": [
+        "Run swift test under /Library/Developer/CommandLineTools without full Xcode."
+      ],
+      "evidence": "XCTest.framework is absent from CLT; Swift Testing compiles and passes (3/3) only when -Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing is passed alongside compatible SDK.",
+      "recommended_fix": "Maintain #if canImport(Testing) in CoreTests.swift, document CLT test command, and configure Xcode CI / Package target.",
+      "dependencies": ["ISS-001"],
+      "acceptance_criteria": [
+        "swift test runs and passes in CI on both full Xcode and CLT."
+      ]
+    },
+    {
+      "id": "ISS-003",
+      "title": "No Xcode project/target, stable Developer ID signing, or Hardened Runtime entitlements",
+      "severity": "P0",
+      "affected_modules": ["App Packaging", "Nexus AI (AppIntents)", "Nexus Face", "Nexus Media", "Nexus Space"],
+      "reproduction_steps": [
+        "Inspect dist/Mac Nexus.app with codesign -dv --entitlements :- \"dist/Mac Nexus.app\"."
+      ],
+      "evidence": "Signature=adhoc, TeamIdentifier=not set, no Hardened Runtime flag, no entitlements file, and SwiftPM packaging does not guarantee AppIntents registration (NexusInfoIntent).",
+      "recommended_fix": "Create an Xcode app target (or XcodeGen/project.yml) with stable bundle ID, Hardened Runtime, explicit entitlements, and AppIntents metadata extraction.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "App is signed with stable identity and Hardened Runtime.",
+        "TCC permissions persist across rebuilds and AppIntents register with Shortcuts/Siri."
+      ]
+    },
+    {
+      "id": "ISS-004",
+      "title": "FaceStore executes AVCaptureSession.startRunning(), Vision, CIContext, and Core ML synchronously on @MainActor",
+      "severity": "P1",
+      "affected_modules": ["03 - Nexus Face"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Face/FaceStore.swift lines 9, 47, 61-80."
+      ],
+      "evidence": "FaceStore is @MainActor; start() calls session.startRunning() on MainActor and process() executes VNImageRequestHandler and CIContext().createCGImage synchronously on MainActor.",
+      "recommended_fix": "Move AVCaptureSession lifecycle to a dedicated serial DispatchQueue and run Vision/CoreML inference off the main thread.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "UI remains responsive during camera start/stop and face inference.",
+        "Zero main-thread blocking reported in Instruments Time Profiler."
+      ]
+    },
+    {
+      "id": "ISS-005",
+      "title": "No bundled/validated face embedding model, facial landmark alignment, threshold calibration, or anti-spoofing",
+      "severity": "P1",
+      "affected_modules": ["03 - Nexus Face", "06 - Nexus Shield"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Face/FaceStore.swift lines 19-33, 66-79 and Docs/FACE_MODEL.md."
+      ],
+      "evidence": "visionModel starts nil; FaceStore crops raw VNDetectFaceRectanglesRequest bounding box without landmark alignment, performs no liveness/blink checks, and performs no threshold decision.",
+      "recommended_fix": "Integrate a licensed, vetted Core ML face embedding model, add VNDetectFaceLandmarksRequest alignment, passive/active liveness checks, and calibrate threshold with FAR/FRR metrics.",
+      "dependencies": ["ISS-004"],
+      "acceptance_criteria": [
+        "End-to-end enrollment and comparison verified on consenting local subjects with documented FAR/FRR and photo-spoof rejection."
+      ]
+    },
+    {
+      "id": "ISS-006",
+      "title": "KeychainStore omits kSecAttrAccessible policy on saved AI API keys",
+      "severity": "P1",
+      "affected_modules": ["04 - Nexus AI", "Core/KeychainStore"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Core/KeychainStore.swift lines 12-18."
+      ],
+      "evidence": "SecItemAdd query sets kSecClassGenericPassword, kSecAttrService, kSecAttrAccount, kSecValueData without kSecAttrAccessible.",
+      "recommended_fix": "Set kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly on newly saved items and migrate existing entries.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Keychain items carry WhenUnlockedThisDeviceOnly accessibility attribute."
+      ]
+    },
+    {
+      "id": "ISS-007",
+      "title": "Nexus Island does not use physical notch geometry, compact pill state, hover expansion, or spring animations",
+      "severity": "P1",
+      "affected_modules": ["01 - Nexus Island"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Island/IslandController.swift lines 8-35."
+      ],
+      "evidence": "IslandController creates a static 460x340 panel below safeAreaInsets.top on manual toggle only; ignores NSScreen.auxiliaryTopLeftArea/auxiliaryTopRightArea.",
+      "recommended_fix": "Implement compact notch pill anchored between auxiliaryTopLeftArea and auxiliaryTopRightArea, NSTrackingArea hover/click expansion, drag-over expansion, and NSAnimationContext spring transitions.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Notch pill aligns cleanly on both notched (Mac17,4) and non-notched external displays without overlapping menu bar extras."
+      ]
+    },
+    {
+      "id": "ISS-008",
+      "title": "Browser MultiPlayer extension is completely isolated from native Mac Nexus",
+      "severity": "P1",
+      "affected_modules": ["02 - Nexus Media", "BrowserExtension"],
+      "reproduction_steps": [
+        "Inspect BrowserExtension/manifest.json, BrowserExtension/popup.js, and Sources/MacNexus/Modules/Media/MediaStore.swift."
+      ],
+      "evidence": "manifest.json requests only scripting, tabs, activeTab (no nativeMessaging); MediaStore only queries Spotify and Music via AppleScript.",
+      "recommended_fix": "Implement an authenticated Native Messaging host binary with allowlisted extension IDs, strict JSON schema validation, stable tab+frame session IDs, and Safari Web Extension.",
+      "dependencies": ["ISS-003"],
+      "acceptance_criteria": [
+        "Browser tab media sessions appear in MediaStore and Island Media tab and respond to play/pause/volume/pauseAll."
+      ]
+    },
+    {
+      "id": "ISS-009",
+      "title": "Nexus Media lacks background monitoring, album artwork, duration/position, and additional player adapters",
+      "severity": "P1",
+      "affected_modules": ["02 - Nexus Media"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Media/MediaStore.swift lines 12-47."
+      ],
+      "evidence": "Only Spotify and Music are queried synchronously on manual Refresh; VLC/IINA/QuickTime/Safari are absent.",
+      "recommended_fix": "Define a MediaAdapter protocol with capability flags, add VLC/QuickTime adapters, and poll only when enabled/active under PowerProfile budgets.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "3+ simultaneous media sources (e.g. Spotify + Music/VLC + Browser) discovered and controllable from one panel."
+      ]
+    },
+    {
+      "id": "ISS-010",
+      "title": "Nexus Audio mixer has no Core Audio process tap or DSP audio engine",
+      "severity": "P1",
+      "affected_modules": ["09 - Nexus Audio"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Audio/AudioView.swift lines 1-14."
+      ],
+      "evidence": "AudioView displays 'Audio engine not connected' and reuses MediaStore's AppleScript app list; AudioHardwareCreateProcessTap is not implemented.",
+      "recommended_fix": "Implement a Core Audio process-tap proof of concept using AudioHardwareCreateProcessTap + aggregate device + RT-safe gain/limiter + guaranteed teardown restoration.",
+      "dependencies": ["ISS-003"],
+      "acceptance_criteria": [
+        "Independent per-app volume and mute verified across 3 active audio apps with clean audio restoration on quit/failure."
+      ]
+    },
+    {
+      "id": "ISS-011",
+      "title": "ShelfStore persists raw file URLs instead of security-scoped bookmarks",
+      "severity": "P1",
+      "affected_modules": ["15 - Nexus Shelf & Share"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Shelf/ShelfStore.swift lines 4-19."
+      ],
+      "evidence": "ShelfItem encodes plain URL in UserDefaults; if App Sandbox is enabled, file access breaks on relaunch.",
+      "recommended_fix": "Persist security-scoped bookmark Data alongside URL and gracefully mark stale/missing files in UI.",
+      "dependencies": ["ISS-003"],
+      "acceptance_criteria": [
+        "Shelf references survive app restart under App Sandbox and clearly indicate moved/deleted files."
+      ]
+    },
+    {
+      "id": "ISS-012",
+      "title": "Nexus AI lacks streaming, conversation history, token/cost tracking, and Council/Router/Fusion",
+      "severity": "P1",
+      "affected_modules": ["04 - Nexus AI"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/AI/AIProvider.swift and AIView.swift."
+      ],
+      "evidence": "AIClient.send uses non-streaming URLSession.data(for:); AIStore stores single prompt/response strings cleared on provider switch.",
+      "recommended_fix": "Implement URLSession.bytes(for:) streaming, bounded conversation threads, usage/cost parsing, and opt-in Council parallel execution with budget guards.",
+      "dependencies": ["ISS-006"],
+      "acceptance_criteria": [
+        "Streaming responses render incrementally with cancellation, per-provider consent, and token/cost readout."
+      ]
+    },
+    {
+      "id": "ISS-013",
+      "title": "WindowStore hardcodes NSScreen.main and supports only left/right tiling",
+      "severity": "P2",
+      "affected_modules": ["11 - Nexus Space"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Space/WindowStore.swift lines 19-29."
+      ],
+      "evidence": "tile(left:) uses NSScreen.main and primaryTop conversion without resolving the target window's display or supporting quarters/hotkeys.",
+      "recommended_fix": "Resolve screen intersecting target window frame, add quarter/center/maximize presets, and register configurable global hotkeys.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Multi-monitor AX coordinate tiling verified across primary and secondary displays."
+      ]
+    },
+    {
+      "id": "ISS-014",
+      "title": "SystemStore lacks actual CPU%, memory pressure, swap, disk, network, and process metrics",
+      "severity": "P2",
+      "affected_modules": ["05 - Nexus Pulse", "07 - Nexus Energy"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Pulse/SystemStore.swift lines 12-22."
+      ],
+      "evidence": "Only reads ProcessInfo core count, physicalMemory total, thermalState, uptime, and basic battery %/charging/source.",
+      "recommended_fix": "Add Mach host_processor_info, vm_statistics64, sysctl vm.swapusage, DispatchSourceMemoryPressure, getifaddrs network deltas, and bounded history ring buffer.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "CPU%, memory pressure, swap, and network rates match Activity Monitor within expected sampling tolerance."
+      ]
+    },
+    {
+      "id": "ISS-015",
+      "title": "PowerProfile only alters SystemStore timer interval and does not govern other modules",
+      "severity": "P2",
+      "affected_modules": ["Core/NexusState", "07 - Nexus Energy", "01 - Nexus Island", "03 - Nexus Face", "05 - Nexus Pulse"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Core/NexusState.swift lines 6-8, 22-28 and Docs/FEATURE_STATUS.md line 23."
+      ],
+      "evidence": "restartMonitoring() only restarts the Timer calling system.refresh().",
+      "recommended_fix": "Introduce a central typed event/policy controller propagating PowerProfile + thermalState + battery state to all background workers.",
+      "dependencies": ["ISS-014"],
+      "acceptance_criteria": [
+        "Eco mode suspends optional background polling/indexing; thermal serious/critical throttles non-essential workloads."
+      ]
+    },
+    {
+      "id": "ISS-016",
+      "title": "No central typed event bus; cross-module coupling limited to direct NexusState properties",
+      "severity": "P2",
+      "affected_modules": ["Core/NexusState", "13 - Nexus Flow", "01 - Nexus Island", "06 - Nexus Shield"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Core/NexusState.swift and Docs/ARCHITECTURE.md line 24."
+      ],
+      "evidence": "Modules cannot subscribe to mediaSessionChanged, shelfChanged, powerStateChanged, or facePresenceChanged events.",
+      "recommended_fix": "Implement typed Combine/AsyncStream event bus inside Core without embedding secrets.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Flow triggers and Island badges react cleanly to typed NexusEvent emissions."
+      ]
+    },
+    {
+      "id": "ISS-017",
+      "title": "ClipboardStore lacks background changeCount watcher with password-manager/concealed-type exclusions",
+      "severity": "P2",
+      "affected_modules": ["10 - Nexus Clip", "06 - Nexus Shield"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Clip/ClipboardStore.swift lines 4-14."
+      ],
+      "evidence": "Capture is manual-only and checks only string(forType: .string); no org.nspasteboard.ConcealedType/TransientType exclusion exists if auto-capture is added.",
+      "recommended_fix": "Add opt-in changeCount polling that ignores concealed, transient, auto-generated, and password-manager pasteboard types.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Concealed/password items are never captured or persisted when auto-capture is enabled."
+      ]
+    },
+    {
+      "id": "ISS-018",
+      "title": "FilesView supports only flat single-directory listing without Trash, Undo, hashing, or Quick Look",
+      "severity": "P2",
+      "affected_modules": ["08 - Nexus Files"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Files/FilesView.swift lines 1-26."
+      ],
+      "evidence": "Only calls FileManager.contentsOfDirectory on selected folder.",
+      "recommended_fix": "Add background recursive indexer, CryptoKit SHA-256 duplicate finder, QLPreviewPanel, and non-destructive Trash/Undo actions.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Isolated temp-dir tests verify duplicate hashing, Quick Look, and Trash/Undo safety."
+      ]
+    },
+    {
+      "id": "ISS-019",
+      "title": "Nexus Shield only shows Nexus camera state; lacks presence, walk-away lock, and system mic/cam detection",
+      "severity": "P2",
+      "affected_modules": ["06 - Nexus Shield"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Shield/ShieldView.swift lines 1-13."
+      ],
+      "evidence": "ShieldView only binds face.cameraRunning and stop()/clearEnrollment().",
+      "recommended_fix": "Query CoreAudio kAudioDevicePropertyDeviceIsRunningSomewhere for system mic/cam indicators and gate presence features behind Face pipeline + liveness.",
+      "dependencies": ["ISS-005"],
+      "acceptance_criteria": [
+        "Shield accurately reflects active system audio input devices and opt-in Nexus presence policy."
+      ]
+    },
+    {
+      "id": "ISS-020",
+      "title": "Nexus Flow and Terminal lack guarded proposal/approval execution framework",
+      "severity": "P2",
+      "affected_modules": ["13 - Nexus Flow", "14 - Nexus Terminal", "04 - Nexus AI"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Flow/FlowView.swift and TerminalView.swift."
+      ],
+      "evidence": "FlowView has 3 static buttons; TerminalView runs 3 hardcoded read-only executables without cancellation or timeout.",
+      "recommended_fix": "Design typed FlowRule engine and Terminal command-proposal review sheet with risk classification, CWD display, timeout, and cancellation.",
+      "dependencies": ["ISS-016"],
+      "acceptance_criteria": [
+        "No AI-generated or rule-triggered command runs without explicit preview and user approval."
+      ]
+    },
+    {
+      "id": "ISS-021",
+      "title": "Apple Passwords / passkey authorization via custom webcam face recognition is OS-restricted",
+      "severity": "P0",
+      "affected_modules": ["03 - Nexus Face", "Apple Passwords Integration"],
+      "reproduction_steps": [
+        "Review LocalAuthentication LAPublicDefines.h and AuthenticationServices documentation."
+      ],
+      "evidence": "Public macOS APIs do not permit third-party webcam biometrics to authorize Apple Passwords, passkeys, or system LocalAuthentication prompts.",
+      "recommended_fix": "Keep classified as RESTRICTED; preserve Apple Passwords and native system biometrics strictly under macOS control.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "UI and docs clearly separate Nexus experimental Face matching from Apple Passwords/Touch ID/iPhone Face ID."
+      ]
+    },
+    {
+      "id": "ISS-022",
+      "title": "No permission onboarding, accessibility labels/VoiceOver pass, or brand palette unification",
+      "severity": "P3",
+      "affected_modules": ["UI/UX", "All Views"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/App/DashboardView.swift and module views."
+      ],
+      "evidence": "Uses system .windowBackgroundColor and .purple tint instead of Obsidian #08090D / Graphite #171A23 / Nexus Violet #7856FF / Electric Cyan #00D9FF palette; lacks explicit accessibility labels on icon buttons beyond .help() and lacks Reduced Motion handling.",
+      "recommended_fix": "Define shared NexusTheme color/typography tokens, VoiceOver accessibilityLabels, Reduced Motion checks, and guided permission status cards.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Consistent dark native palette, full keyboard/VoiceOver traversal, and clear permission states."
+      ]
+    },
+    {
+      "id": "ISS-023",
+      "title": "TerminalView Process runs synchronously inside Task.detached without timeout or cancellation",
+      "severity": "P2",
+      "affected_modules": ["14 - Nexus Terminal"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Terminal/TerminalView.swift lines 15-20."
+      ],
+      "evidence": "readDataToEndOfFile() and waitUntilExit() have no timeout or process.terminate() on cancellation.",
+      "recommended_fix": "Store active Process handle, enforce timeout, and terminate on cancel or view disappear.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Long-running diagnostic commands can be cancelled cleanly without orphan child processes."
+      ]
+    },
+    {
+      "id": "ISS-024",
+      "title": "MediaStore serializes all refresh and command calls behind a single busy flag",
+      "severity": "P2",
+      "affected_modules": ["02 - Nexus Media"],
+      "reproduction_steps": [
+        "Inspect Sources/MacNexus/Modules/Media/MediaStore.swift lines 11, 14, 39-45."
+      ],
+      "evidence": "A slow AppleScript response from one player blocks all other sessions and playback commands because busy is global.",
+      "recommended_fix": "Use per-adapter async queries with timeouts and optimistic UI updates.",
+      "dependencies": ["ISS-009"],
+      "acceptance_criteria": [
+        "Unresponsive player does not stall commands or refreshes for other media sources."
+      ]
+    }
+  ]
+}
