@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Mac Nexus MultiPlayer",
+  "version": "0.2.0",
+  "description": "List and control HTML media in selected websites with optional native Mac Nexus bridge.",
+  "permissions": ["scripting", "tabs", "activeTab"],
+  "optional_permissions": ["nativeMessaging"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html"}
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.macnexus.app</string>
+<key>CFBundleName</key><string>Mac Nexus</string>
+<key>CFBundleDisplayName</key><string>Mac Nexus</string>
+<key>CFBundleExecutable</key><string>MacNexus</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSCameraUsageDescription</key><string>Nexus Face uses the camera only for explicitly started on-device face detection and experimental comparison.</string>
+<key>NSAppleEventsUsageDescription</key><string>Nexus Media sends playback commands to supported music apps when requested.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Future Nexus Audio processing may capture selected application audio with permission.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>
