@@ -22,12 +22,18 @@ import ServiceManagement
     let shelf = ShelfStore()
     let clipboard = ClipboardStore.shared
     let media = MediaStore()
+<<<<<<< HEAD
     let ai = AIStore()
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     let face = FaceStore()
     let system = SystemStore()
     let windows = WindowStore()
     let files = FilesStore()
+<<<<<<< HEAD
     let terminal = TerminalStore()
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     let island = IslandController()
 
     private var timer: AnyCancellable?

@@ -9,8 +9,11 @@ import SwiftUI
         switch category {
         case .media:
             base = [.module(.media), .module(.audio)]
+<<<<<<< HEAD
         case .intelligence:
             base = [.module(.ai), .module(.terminal), .module(.flow)]
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .files:
             base = [.module(.shelf), .share, .module(.files), .module(.clip)]
         case .system:
@@ -65,7 +68,11 @@ import SwiftUI
 
     var requiresKeyboardInput: Bool {
         switch destination {
+<<<<<<< HEAD
         case .module(.ai), .module(.terminal), .module(.files):
+=======
+        case .module(.files):
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             return true
         default:
             return false

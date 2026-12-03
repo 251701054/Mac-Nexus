@@ -269,59 +269,74 @@ struct AuthNotchView: View {
 
 struct ShareNotchView: View {
     @ObservedObject var shelf: ShelfStore
-    @ObservedObject var ai: AIStore
+    var openShelf: (() -> Void)?
     @State private var selected = Set<UUID>()
-    var onOpenAI: (() -> Void)?
 
     var body: some View {
+        let items = shelf.items(in: shelf.activeBucket)
+        let visibleSelection = selected.intersection(items.map(\.id))
         VStack(alignment: .leading, spacing: 10) {
-            ModuleHeader(title: "Nexus Share", subtitle: "Native AirDrop, Messages, Mail, ZIP archive, and AI file summary.")
-            let items = shelf.items(in: shelf.activeBucket)
-            HStack {
-                Button("Select all") { selected = Set(items.map(\.id)) }
-                Button("Compress ZIP") { shelf.compressToZip(selected) }.disabled(selected.isEmpty)
-                Button("Analyze with AI") {
-                    if let prompt = shelf.buildAISummaryPrompt(for: selected) {
-                        ai.attachedTextSummary = prompt
-                        onOpenAI?()
+            if items.isEmpty {
+                ContentUnavailableView {
+                    Label("Share files", systemImage: "square.and.arrow.up")
+                } description: {
+                    Text(openShelf == nil ? "Add files to choose a sharing destination." : "Open Shelf to share files you’ve already added.")
+                } actions: {
+                    if let openShelf {
+                        Button("Open Shelf", action: openShelf).buttonStyle(.borderedProminent)
+                        Button("Choose Files…") { shelf.chooseFiles() }
+                    } else {
+                        Button("Choose Files…") { shelf.chooseFiles() }.buttonStyle(.borderedProminent)
                     }
                 }
-                .disabled(selected.isEmpty)
-            }
-            .font(.caption)
-
-            if items.isEmpty {
-                Text("No items in \(shelf.activeBucket.rawValue). Drag files to the notch or add via Shelf.")
-                    .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 148)
             } else {
+                HStack {
+                    Text(visibleSelection.isEmpty ? "Select files to share" : "\(visibleSelection.count) selected")
+                        .font(.headline)
+                    Spacer()
+                    Button(visibleSelection.count == items.count ? "Deselect All" : "Select All") {
+                        selected = visibleSelection.count == items.count ? [] : Set(items.map(\.id))
+                    }
+                    Button("Add Files…") { shelf.chooseFiles() }
+                }
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
+                    LazyVStack(alignment: .leading, spacing: 4) {
                         ForEach(items) { item in
                             Toggle(item.name, isOn: Binding(
                                 get: { selected.contains(item.id) },
                                 set: { if $0 { selected.insert(item.id) } else { selected.remove(item.id) } }
                             ))
                             .toggleStyle(.checkbox)
-                            .font(.caption)
+                            .lineLimit(1)
+                            .padding(7)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
                         }
                     }
                 }
-                .frame(maxHeight: 110)
-            }
-
-            HStack(spacing: 8) {
-                Button("AirDrop") { shelf.airDrop(selected) }.disabled(selected.isEmpty)
-                Button("Messages") { shelf.shareViaMessages(selected) }.disabled(selected.isEmpty)
-                Button("Mail") { shelf.shareViaMail(selected) }.disabled(selected.isEmpty)
-                SharePicker(urls: shelf.validURLs(selected)) { open in
-                    shelf.isSharingPickerOpen = open
+                .frame(height: min(116, CGFloat(items.count) * 32))
+                if !visibleSelection.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        HStack { shareActions(visibleSelection) }.fixedSize()
+                        VStack(alignment: .leading) { shareActions(visibleSelection) }
+                    }
                 }
-                .frame(width: 82, height: 24)
             }
             if !shelf.status.isEmpty {
                 Text(shelf.status).font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+
+    @ViewBuilder
+    private func shareActions(_ selection: Set<UUID>) -> some View {
+        Button("AirDrop") { shelf.airDrop(selection) }
+        Button("Messages") { shelf.shareViaMessages(selection) }
+        Button("Mail") { shelf.shareViaMail(selection) }
+        Button("Compress ZIP") { shelf.compressToZip(selection) }
+        SharePicker(urls: shelf.validURLs(selection)) { shelf.isSharingPickerOpen = $0 }
+            .frame(width: 82, height: 24)
     }
 }
 
@@ -332,17 +347,12 @@ struct NotchModuleContentView: View {
     var body: some View {
         switch router.destination {
         case .share:
-            ShareNotchView(shelf: state.shelf, ai: state.ai) {
-                router.select(.module(.ai))
-                state.island.focusForTextInput()
-            }
+            ShareNotchView(shelf: state.shelf)
         case .module(let mod):
             switch mod {
             case .island: IslandSettingsView(prefs: state.preferences, machine: state.notchMachine)
             case .media: MediaView(store: state.media, compact: true)
             case .face: FaceView(store: state.face)
-            case .ai:
-                AIView(store: state.ai)
             case .pulse: PulseView(store: state.system, compact: false)
             case .shield: ShieldView(face: state.face)
             case .energy: EnergyView(store: state.system)
@@ -352,9 +362,6 @@ struct NotchModuleContentView: View {
             case .clip: ClipboardView(store: state.clipboard)
             case .space: WindowView(store: state.windows)
             case .connect: ConnectView()
-            case .flow: FlowView()
-            case .terminal:
-                TerminalView(store: state.terminal)
             case .shelf: ShelfView(store: state.shelf, compact: true)
             }
         }

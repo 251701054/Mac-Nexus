@@ -6,7 +6,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case appearance = "Notch Appearance"
     case modules = "Modules & Favorites"
     case mediaBridge = "Media & Browser Bridge"
+<<<<<<< HEAD
     case ai = "AI Providers"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     case face = "Face & Biometrics"
     case permissions = "Permissions & Privacy"
     case power = "Power Profiles"
@@ -18,7 +21,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .appearance: "rectangle.topthird.inset.filled"
         case .modules: "square.grid.2x2"
         case .mediaBridge: "play.rectangle"
+<<<<<<< HEAD
         case .ai: "sparkles"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .face: "faceid"
         case .permissions: "hand.raised"
         case .power: "bolt.fill"
@@ -120,17 +126,27 @@ struct DashboardView: View {
 
         case .mediaBridge:
             ModuleHeader(title: "Browser Native Messaging Bridge", subtitle: "Pair Chromium extension ID with Mac Nexus MultiPlayer.")
+<<<<<<< HEAD
+=======
+            Toggle("Enable browser bridge", isOn: Binding(get: { media.bridgeEnabled }, set: media.setBridgeEnabled))
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             TextField("Chromium Extension ID (32 lowercase letters)", text: $media.bridgeExtensionID)
             HStack {
                 Button("Install Chrome Native Host") { media.installChromeNativeHostManifest() }
                 Button("Refresh Media Now") { media.refresh() }
             }
             Text(media.status).font(.caption).foregroundStyle(.secondary)
+<<<<<<< HEAD
             MediaView(store: media, compact: false)
 
         case .ai:
             AIView(store: state.ai)
 
+=======
+            if !media.bridgeStatus.isEmpty { ModuleNote(text: media.bridgeStatus) }
+            MediaView(store: media, compact: false)
+
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .face:
             FaceView(store: state.face)
 

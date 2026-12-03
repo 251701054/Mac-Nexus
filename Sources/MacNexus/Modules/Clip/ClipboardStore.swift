@@ -23,13 +23,29 @@ import Carbon.HIToolbox
         }
     }
 
+<<<<<<< HEAD
+=======
+    @Published private(set) var isMonitoring = false
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     @Published private(set) var entries: [Entry] = []
     private let pasteboard = NSPasteboard.general
     private var lastChange: Int?
     private var monitor: Task<Void, Never>?
 
+<<<<<<< HEAD
     func start() {
         guard monitor == nil else { return }
+=======
+    func setMonitoring(_ enabled: Bool) {
+        guard enabled != isMonitoring else { return }
+        isMonitoring = enabled
+        clear()
+        guard enabled else {
+            monitor?.cancel()
+            monitor = nil
+            return
+        }
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         monitor = Task { [weak self] in
             while let self, !Task.isCancelled {
                 self.captureChange()
@@ -131,10 +147,18 @@ struct ClipboardView: View {
                 Button("Clear history", role: .destructive) { store.clear() }
                     .disabled(store.entries.isEmpty)
             }
+<<<<<<< HEAD
             if let pasteMessage { Text(pasteMessage).font(.caption).foregroundStyle(.secondary) }
             if store.entries.isEmpty {
                 ContentUnavailableView("Clipboard is empty", systemImage: "clipboard",
                                        description: Text("Copy text or an image to see it here."))
+=======
+            Toggle("Record clipboard history", isOn: Binding(get: { store.isMonitoring }, set: store.setMonitoring))
+            if let pasteMessage { Text(pasteMessage).font(.caption).foregroundStyle(.secondary) }
+            if store.entries.isEmpty {
+                ContentUnavailableView("Clipboard is empty", systemImage: "clipboard",
+                                       description: Text(store.isMonitoring ? "Copy text or an image to see it here." : "Enable recording to keep new clipboard items during this session."))
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 6) {
@@ -171,7 +195,10 @@ struct ClipboardView: View {
             }
         }
         .padding(.horizontal)
+<<<<<<< HEAD
         .onAppear { store.start() }
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     }
 }
 
@@ -179,5 +206,8 @@ struct ClipboardView: View {
     private let onPaste: () -> Void
     public init(onPaste: @escaping () -> Void) { self.onPaste = onPaste }
     public var body: some View { ClipboardView(store: .shared, onPaste: onPaste) }
+<<<<<<< HEAD
     public static func startMonitoring() { ClipboardStore.shared.start() }
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
 }

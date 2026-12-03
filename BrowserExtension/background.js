@@ -1,5 +1,6 @@
 'use strict';
 let port = null;
+<<<<<<< HEAD
 
 function inspectFrame() {
   return Array.from(document.querySelectorAll('video,audio')).map((el, index) => ({
@@ -15,6 +16,34 @@ function inspectFrame() {
 
 async function applyAction(index, action, value) {
   const el = document.querySelectorAll('video,audio')[index];
+=======
+let scanTimer = null;
+let scanning = false;
+
+function inspectFrame() {
+  const identity = globalThis.__macNexusMediaIdentity ??= {
+    elements: new WeakMap(),
+    next: crypto.getRandomValues(new Uint32Array(1))[0] * 1048576
+  };
+  return Array.from(document.querySelectorAll('video,audio')).map((el) => {
+    if (!identity.elements.has(el)) identity.elements.set(el, identity.next++);
+    return {
+      index: identity.elements.get(el),
+      playing: !el.paused && !el.ended,
+      volume: el.volume,
+      muted: el.muted,
+      kind: el.tagName,
+      position: Number.isFinite(el.currentTime) ? el.currentTime : 0,
+      duration: Number.isFinite(el.duration) ? el.duration : 0
+    };
+  }).filter(s => s.playing || s.position > 0);
+}
+
+async function applyAction(index, action, value) {
+  const identity = globalThis.__macNexusMediaIdentity;
+  if (!identity) return false;
+  const el = Array.from(document.querySelectorAll('video,audio')).find(element => identity.elements.get(element) === index);
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
   if (!el) return false;
   if (action === 'toggle') {
     if (el.paused) await el.play(); else el.pause();
@@ -22,6 +51,11 @@ async function applyAction(index, action, value) {
     el.pause();
   } else if (action === 'volume') {
     el.volume = Math.max(0, Math.min(1, value / 100));
+<<<<<<< HEAD
+=======
+  } else if (action === 'seek' && Number.isFinite(el.duration) && Number.isFinite(value)) {
+    el.currentTime = Math.max(0, Math.min(el.duration, value));
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
   } else {
     return false;
   }
@@ -38,7 +72,15 @@ async function collectSessions() {
     try {
       results = await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: inspectFrame });
     } catch {
+<<<<<<< HEAD
       continue;
+=======
+      try {
+        results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: inspectFrame });
+      } catch {
+        continue;
+      }
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     }
     for (const frame of results) {
       for (const s of frame.result || []) {
@@ -50,12 +92,25 @@ async function collectSessions() {
 }
 
 async function pushToNative() {
+<<<<<<< HEAD
   if (!port) return;
   const sessions = await collectSessions();
   try {
     port.postMessage({ v: 1, type: 'sessions', sessions });
   } catch {
     port = null;
+=======
+  if (!port || scanning) return;
+  const connection = port;
+  scanning = true;
+  try {
+    const sessions = await collectSessions();
+    if (port === connection) connection.postMessage({ v: 1, type: 'sessions', sessions: sessions.slice(0, 20) });
+  } catch {
+    // A tab may close during collection. The next scan will refresh the list.
+  } finally {
+    scanning = false;
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
   }
 }
 
@@ -75,13 +130,26 @@ function connectNative() {
           await chrome.scripting.executeScript({
             target: { tabId: msg.tabId, frameIds: [msg.frameId] },
             func: applyAction,
+<<<<<<< HEAD
             args: [0, msg.action, msg.value ?? 0]
+=======
+            args: [msg.index ?? 0, msg.action, msg.value ?? 0]
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
           });
         } catch {}
       }
       await pushToNative();
     });
+<<<<<<< HEAD
     port.onDisconnect.addListener(() => { port = null; });
+=======
+    port.onDisconnect.addListener(() => {
+      port = null;
+      clearInterval(scanTimer);
+      scanTimer = null;
+    });
+    scanTimer = setInterval(pushToNative, 3000);
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     pushToNative();
   } catch {
     port = null;

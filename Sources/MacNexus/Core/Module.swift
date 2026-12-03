@@ -1,10 +1,17 @@
 import SwiftUI
 
 enum NexusModule: String, CaseIterable, Identifiable, Codable {
+<<<<<<< HEAD
     case island = "Nexus Island", media = "Nexus Media", face = "Nexus Face", ai = "Nexus AI"
     case pulse = "Nexus Pulse", shield = "Nexus Shield", energy = "Nexus Energy", files = "Nexus Files"
     case audio = "Nexus Audio", clip = "Nexus Clip", space = "Nexus Space", connect = "Nexus Connect"
     case flow = "Nexus Flow", terminal = "Nexus Terminal", shelf = "Nexus Shelf"
+=======
+    case island = "Nexus Island", media = "Nexus Media", face = "Nexus Face"
+    case pulse = "Nexus Pulse", shield = "Nexus Shield", energy = "Nexus Energy", files = "Nexus Files"
+    case audio = "Nexus Audio", clip = "Nexus Clip", space = "Nexus Space", connect = "Nexus Connect"
+    case shelf = "Nexus Shelf"
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     var id: String { rawValue }
     var shortName: String {
         rawValue.replacingOccurrences(of: "Nexus ", with: "")
@@ -14,7 +21,10 @@ enum NexusModule: String, CaseIterable, Identifiable, Codable {
         case .island: "rectangle.topthird.inset.filled"
         case .media: "play.rectangle"
         case .face: "faceid"
+<<<<<<< HEAD
         case .ai: "sparkles"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .pulse: "waveform.path.ecg"
         case .shield: "shield.lefthalf.filled"
         case .energy: "battery.75percent"
@@ -23,15 +33,21 @@ enum NexusModule: String, CaseIterable, Identifiable, Codable {
         case .clip: "clipboard"
         case .space: "macwindow"
         case .connect: "iphone.and.arrow.forward"
+<<<<<<< HEAD
         case .flow: "bolt"
         case .terminal: "terminal"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .shelf: "tray.full"
         }
     }
     var category: NexusCategory {
         switch self {
         case .media, .audio: .media
+<<<<<<< HEAD
         case .ai, .terminal, .flow: .intelligence
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .shelf, .files, .clip: .files
         case .pulse, .energy, .space, .connect, .island: .system
         case .face, .shield: .security
@@ -41,7 +57,10 @@ enum NexusModule: String, CaseIterable, Identifiable, Codable {
 
 enum NexusCategory: String, CaseIterable, Identifiable {
     case media = "MEDIA"
+<<<<<<< HEAD
     case intelligence = "INTELLIGENCE"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     case files = "FILES"
     case system = "SYSTEM"
     case security = "SECURITY"
@@ -49,7 +68,10 @@ enum NexusCategory: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .media: "music.note.list"
+<<<<<<< HEAD
         case .intelligence: "sparkles"
+=======
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .files: "tray.2"
         case .system: "cpu"
         case .security: "lock.shield"
@@ -92,7 +114,11 @@ enum PowerProfile: String, CaseIterable, Identifiable, Codable {
     var interval: Double { switch self { case .eco: 10; case .balanced: 3; case .performance: 1; case .unleashed: 0.5 } }
     var summary: String {
         switch self {
+<<<<<<< HEAD
         case .eco: "Minimal polling, animations throttled, on-demand ML/AI."
+=======
+        case .eco: "Minimal polling, animations throttled, on-demand face processing."
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         case .balanced: "Moderate monitoring, smooth notch animations, smart scheduling."
         case .performance: "Fast telemetry, responsive audio/media sync within thermal limits."
         case .unleashed: "Maximum practical responsiveness guarded by thermal & memory pressure."

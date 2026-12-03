@@ -4,6 +4,29 @@ import Testing
 @testable import MacNexus
 
 struct CoreTests {
+<<<<<<< HEAD
+=======
+    @Test func testPlaybackMeterFollowsEnergyAndBass() {
+        func meter(frequency: Double, amplitude: Float) -> PlaybackSignal {
+            let signal = PlaybackSignal(sampleRate: 48_000)
+            let samples = (0..<960).map { index in
+                amplitude * Float(sin(2 * .pi * frequency * Double(index) / 48_000))
+            }
+            for _ in 0..<25 { samples.withUnsafeBufferPointer { signal.process($0) } }
+            return signal
+        }
+
+        let bass = meter(frequency: 100, amplitude: 0.25)
+        let treble = meter(frequency: 4_000, amplitude: 0.25)
+        let quiet = meter(frequency: 100, amplitude: 0.02)
+        #expect(bass.reading().level > quiet.reading().level)
+        #expect(bass.reading().bass > treble.reading().bass)
+        let silence = [Float](repeating: 0, count: 960)
+        for _ in 0..<30 { silence.withUnsafeBufferPointer { bass.process($0) } }
+        #expect(bass.reading().level < 0.01)
+    }
+
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     @Test func testFaceMath() {
         #expect(FaceMath.cosine([1, 0], [1, 0]) == 1)
         #expect(FaceMath.cosine([1, 0], [0, 1]) == 0)
@@ -42,7 +65,11 @@ struct CoreTests {
 
         let router = NotchModuleRouter()
         let allDestinations = NexusCategory.allCases.flatMap { router.destinations(for: $0, preferences: prefs) }
+<<<<<<< HEAD
         #expect(allDestinations.count == 16) // 15 modules + Nexus Share
+=======
+        #expect(allDestinations.count == 13) // 12 modules + Nexus Share
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
     }
 
     @Test func testNotchGeometryTargetRect() {

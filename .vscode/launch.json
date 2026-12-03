@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:MacNexus}",
+            "name": "Debug MacNexus",
+            "target": "MacNexus",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug MacNexus"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:MacNexus}",
+            "name": "Release MacNexus",
+            "target": "MacNexus",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release MacNexus"
+        }
+    ]
+}

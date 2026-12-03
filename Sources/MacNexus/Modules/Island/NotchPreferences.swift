@@ -29,8 +29,13 @@ import SwiftUI
         var animationSpeed: Double
         var expandedWidth: Double
         var expandedHeight: Double
+<<<<<<< HEAD
         var favoriteModules: [NexusModule]
         var moduleOrder: [NexusModule]
+=======
+        var favoriteModules: [String]
+        var moduleOrder: [String]
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
         var hasCompletedOnboarding: Bool
     }
 
@@ -53,8 +58,13 @@ import SwiftUI
             animationSpeed = s.animationSpeed
             expandedWidth = s.expandedWidth
             expandedHeight = s.expandedHeight
+<<<<<<< HEAD
             favoriteModules = s.favoriteModules
             moduleOrder = s.moduleOrder
+=======
+            favoriteModules = s.favoriteModules.compactMap(NexusModule.init(rawValue:))
+            moduleOrder = s.moduleOrder.compactMap(NexusModule.init(rawValue:))
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             hasCompletedOnboarding = s.hasCompletedOnboarding
         } else {
             hoverExpansionEnabled = true
@@ -68,7 +78,11 @@ import SwiftUI
             animationSpeed = 1.0
             expandedWidth = 540
             expandedHeight = 360
+<<<<<<< HEAD
             favoriteModules = [.media, .shelf, .ai, .pulse, .face]
+=======
+            favoriteModules = [.media, .shelf, .pulse, .face]
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             moduleOrder = NexusModule.allCases.filter { $0 != .island }
             hasCompletedOnboarding = false
         }
@@ -96,8 +110,13 @@ import SwiftUI
             animationSpeed: animationSpeed,
             expandedWidth: expandedWidth,
             expandedHeight: expandedHeight,
+<<<<<<< HEAD
             favoriteModules: favoriteModules,
             moduleOrder: moduleOrder,
+=======
+            favoriteModules: favoriteModules.map(\.rawValue),
+            moduleOrder: moduleOrder.map(\.rawValue),
+>>>>>>> ccd1940 (Mac Nexus - Latest features and UI improvements)
             hasCompletedOnboarding: hasCompletedOnboarding
         )
         if let data = try? JSONEncoder().encode(s) {
